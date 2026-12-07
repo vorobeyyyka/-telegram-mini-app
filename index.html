@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background: #10131c;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 30px 20px;
+    }
+    .card {
+      background: #1c2230;
+      padding: 30px 20px;
+      border-radius: 20px;
+      margin-top: 40px;
+    }
+    h1 { font-size: 28px; }
+    .balance {
+      font-size: 35px;
+      color: #55e69a;
+      margin: 25px;
+    }
+    button {
+      background: #55e69a;
+      color: #10131c;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 35px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚀 MINI APP</h1>
+  <div class="card">
+    <h2>Твой баланс</h2>
+    <div class="balance">0 ⭐</div>
+    <button onclick="alert('Приложение работает!')">
+      Начать
+    </button>
+  </div>
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+  </script>
+</body>
+</html>
