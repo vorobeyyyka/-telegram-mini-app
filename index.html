@@ -4,313 +4,384 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#090909">
+<meta name="theme-color" content="#10132d">
 <title>VOR UP</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{touch-action:pan-y}
 body{
-  margin:0;background:#090909;color:#f5f5f5;
-  font-family:Arial,Helvetica,sans-serif;
-  padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
-  min-height:100vh;overflow-x:hidden;touch-action:pan-y;
+ margin:0;background:#10132d;color:#f5f4ff;
+ font-family:Arial,Helvetica,sans-serif;
+ padding:env(safe-area-inset-top) 15px env(safe-area-inset-bottom);
+ min-height:100vh;overflow-x:hidden;touch-action:pan-y;
 }
-button{font:inherit;touch-action:manipulation;cursor:pointer}
+button,select{font:inherit;touch-action:manipulation}
+#effects{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 main{position:relative;z-index:1;max-width:520px;margin:auto;padding-bottom:35px}
-header{height:76px;display:flex;align-items:center;justify-content:space-between}
-.logo{font-size:25px;font-weight:900;letter-spacing:2px}
-.logo span{color:#ff812b}
-.balance{border:1px solid #39332e;background:#171513;padding:11px 14px;border-radius:12px;font-size:13px;color:#ffad70}
-h1{font-size:27px;margin:22px 0 7px;letter-spacing:-.7px}
-.subtitle{font-size:13px;color:#888;margin:0 0 23px}
-.panel{background:#121212;border:1px solid #292929;border-radius:19px;padding:17px;margin-bottom:16px}
-.panel-title{font-size:16px;font-weight:700;margin-bottom:15px}
-.wheel-wrap{width:min(78vw,310px);aspect-ratio:1;margin:18px auto 22px;position:relative}
+header{height:70px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}
+.logo span{color:#ffd15a}
+.top-right{display:flex;align-items:center;gap:8px}
+.balance{background:#24294d;border:1px solid #444d80;padding:10px 12px;border-radius:20px;font-size:13px;color:#ffda69}
+.balance b{color:#fff}
+.deposit{background:linear-gradient(135deg,#8274ff,#5749cf);border:1px solid #a69aff;color:white;padding:11px 15px;border-radius:20px;font-weight:bold}
+h1{font-size:23px;margin:17px 0 5px}
+.subtitle{font-size:12px;color:#9da4d0;margin:0 0 18px}
+.panel{
+ background:linear-gradient(145deg,#22294d,#171b38);
+ border:1px solid #3b4677;border-radius:23px;padding:17px;
+ box-shadow:0 8px 24px #05071955;
+}
+.panel-title{font-size:15px;font-weight:bold;text-align:center;margin:2px 0 12px}
+.wheel-wrap{width:min(78vw,310px);aspect-ratio:1;margin:10px auto 16px;position:relative}
 .wheel{
-  position:absolute;inset:0;border-radius:50%;
-  background:conic-gradient(from -90deg,#ff842d 0%,#ff842d var(--chance),#242424 var(--chance),#242424 100%);
-  border:7px solid #34302b;
-  box-shadow:0 0 0 5px #171717,0 0 35px #ff842d20;
+ position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from -90deg,#ff9b37 0%,#ffca55 var(--chance),#282e53 var(--chance),#282e53 100%);
+ border:9px solid #343d69;
+ box-shadow:0 0 0 4px #141832,0 0 25px #8792ff22;
+ transition:background .3s;
 }
-.wheel:after{
-  content:"";position:absolute;inset:13px;border:1px solid #ffffff24;border-radius:50%;
-}
+.wheel:after{content:"";position:absolute;inset:14px;border:2px solid #6974a4;border-radius:50%;opacity:.5}
 .wheel-center{
-  position:absolute;width:72px;height:72px;left:50%;top:50%;
-  transform:translate(-50%,-50%);border-radius:50%;
-  background:#101010;border:5px solid #3a342e;
-  display:flex;align-items:center;justify-content:center;
-  font-size:12px;font-weight:800;letter-spacing:1px;
-  box-shadow:0 0 15px #000;
+ position:absolute;width:68%;height:68%;left:50%;top:50%;
+ transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle at 50% 35%,#283052,#11162e);
+ border:3px solid #090d22;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;box-shadow:inset 0 4px 20px #0008;
 }
+#chanceText{font-size:35px;font-weight:900;color:#ffca55}
+#chanceLabel{font-size:11px;color:#aab1d9;margin-top:4px}
 .needle{
-  position:absolute;width:4px;height:46%;left:50%;bottom:50%;
-  background:#fff;border-radius:5px;
-  transform-origin:50% 100%;transform:translateX(-50%) rotate(0deg);
-  z-index:3;transition:transform 2s cubic-bezier(.12,.75,.12,1);
-  box-shadow:0 0 9px #fff8;
+ position:absolute;width:4px;height:47%;left:50%;bottom:50%;
+ background:#fff;border-radius:5px;transform-origin:50% 100%;
+ transform:translateX(-50%) rotate(0deg);z-index:3;
+ box-shadow:0 0 8px #fff;
 }
 .needle:before{
-  content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);
-  border-left:8px solid transparent;border-right:8px solid transparent;
-  border-bottom:16px solid #ff8b38;
+ content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%);
+ border-left:8px solid transparent;border-right:8px solid transparent;
+ border-bottom:16px solid #ffdc65;
 }
-.chance-line{display:flex;justify-content:space-between;color:#aaa;font-size:12px}
-.chance-line strong{color:#ff963f;font-size:16px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.field{background:#1b1b1b;border:1px solid #303030;border-radius:13px;padding:12px;min-width:0}
-.field label{display:block;color:#888;font-size:11px;margin-bottom:8px}
-.field select{
-  width:100%;background:transparent;color:#fff;border:0;outline:0;
-  font-size:13px;font-weight:700;
-}
-.field option{background:#171717}
-.speed{display:flex;gap:8px;margin-top:14px}
-.speed button{
-  flex:1;border:1px solid #373737;background:#1a1a1a;color:#aaa;
-  border-radius:11px;padding:12px;font-size:13px;
-}
-.speed button.active{background:#2a1b11;color:#ff9a4c;border-color:#a95720}
+.wheel.success .wheel-center{border-color:#39d98a}
+.wheel.success{box-shadow:0 0 0 4px #141832,0 0 32px #36e68a55}
+.wheel.success #chanceText{color:#4be69a}
+.chance-caption{text-align:center;font-size:11px;color:#abb3db;margin-bottom:15px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.field{background:#171c39;border:1px solid #3b4778;border-radius:14px;padding:11px;min-width:0}
+.field label{display:block;color:#9da6d2;font-size:10px;margin-bottom:7px}
+.field select{width:100%;background:transparent;color:#fff;border:0;outline:0;font-size:12px;font-weight:bold}
+.field option{background:#171c39;color:white}
+.speed{display:flex;gap:9px;margin-top:13px}
+.speed button{flex:1;background:#252b50;border:1px solid #454f81;color:#aeb6df;border-radius:12px;padding:11px;font-size:12px}
+.speed button.active{background:#5546a7;border-color:#a89aff;color:white}
 .main-btn{
-  width:100%;border:0;border-radius:13px;padding:16px;
-  color:#111;background:#ff8a35;font-weight:900;
-  letter-spacing:.5px;margin-top:15px;
+ width:100%;border:1px solid #ffe17a;border-radius:15px;padding:16px;
+ background:linear-gradient(100deg,#e9b847,#ffda70,#d99c32);
+ color:#31234b;font-weight:900;font-size:15px;margin-top:14px;
+ box-shadow:0 4px 0 #96702d;letter-spacing:.3px;
 }
-.main-btn:disabled{opacity:.45}
-.result{text-align:center;min-height:22px;margin-top:13px;font-size:13px;color:#ffad70}
-.note{font-size:11px;color:#777;line-height:1.5;margin-top:12px}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 2px 13px}
-.section-head h2{font-size:17px;margin:0}
-.section-head span{font-size:11px;color:#777}
-.gift-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.main-btn:disabled{opacity:.5}
+.result{text-align:center;min-height:22px;margin-top:15px;font-size:13px;color:#e8c86d}
+.result.win{color:#4be69a}.result.lose{color:#ff8585}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 3px 12px}
+.section-head h2{font-size:16px;margin:0}
+.section-head span{font-size:10px;color:#9ca5d2}
+.gift-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .gift{
-  background:#141414;border:1px solid #292929;border-radius:14px;
-  padding:13px 12px;text-align:left;color:#fff;min-width:0;
+ background:linear-gradient(145deg,#222746,#191d38);
+ border:1px solid #343e6a;border-radius:15px;
+ padding:10px 6px;color:white;text-align:center;min-width:0;
 }
-.gift:active{border-color:#ff8a35}
-.gift.selected{border-color:#ff8a35;background:#21170f}
-.gift .symbol{font-size:24px;margin-bottom:9px}
-.gift .name{font-size:13px;font-weight:700}
-.gift .price{font-size:11px;color:#ff9b50;margin-top:6px}
-.nft-list{display:flex;flex-direction:column;gap:8px}
-.nft{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:#141414;border:1px solid #292929;border-radius:12px;padding:12px;
-}
-.nft-name{font-size:13px;font-weight:700}
-.nft-sub{font-size:10px;color:#777;margin-top:4px}
-.nft-price{text-align:right;font-size:13px;color:#ff9b50;white-space:nowrap}
-.nft-price small{display:block;color:#777;font-size:10px;margin-top:4px}
-.footer{font-size:10px;color:#666;text-align:center;margin:22px 0}
+.gift.selected{border:1px solid #ffcf5a;background:#38304b;box-shadow:0 0 12px #ffca5530}
+.gift img{width:75px;height:75px;object-fit:contain;display:block;margin:0 auto 5px;border-radius:10px}
+.gift .name{font-size:11px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gift .price{font-size:11px;color:#ffd46b;margin-top:6px}
+.nft-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nft{background:#202647;border:1px solid #3b4677;border-radius:15px;padding:10px;text-align:center;min-width:0}
+.nft img{width:100%;height:105px;object-fit:contain;border-radius:9px}
+.nft-name{font-size:12px;font-weight:bold;margin-top:7px}
+.nft-price{font-size:11px;color:#ffd46b;margin-top:5px}
+.nft-info{font-size:10px;color:#9ea7d0;margin-top:4px}
+.notice{font-size:10px;color:#9ba4cf;line-height:1.5;margin:12px 2px}
+.footer{font-size:10px;color:#777fae;text-align:center;padding:22px}
 </style>
 </head>
 <body>
 <canvas id="snow"></canvas>
+<canvas id="effects"></canvas>
 <main>
 <header>
-  <div class="logo">VOR <span>UP</span></div>
+ <div class="logo">VOR <span>UP</span></div>
+ <div class="top-right">
   <div class="balance">✦ <b id="balance">100</b> VOR</div>
+  <button class="deposit" onclick="showMessage('Пополнение будет подключено отдельно')">Пополнить</button>
+ </div>
 </header>
 
-<h1>Upgrade</h1>
-<p class="subtitle">Выбери подарок и испытай удачу</p>
+<h1>Апгрейд подарков</h1>
+<p class="subtitle">Испытай удачу и улучши свою коллекцию</p>
 
 <section class="panel">
-  <div class="panel-title">Шанс апгрейда</div>
-  <div class="wheel-wrap">
-    <div class="wheel" id="wheel" style="--chance:50%"></div>
-    <div class="needle" id="needle"></div>
-    <div class="wheel-center">VOR</div>
+ <div class="panel-title">Шанс успешного апгрейда</div>
+ <div class="wheel-wrap">
+  <div class="wheel" id="wheel" style="--chance:0%">
+   <div class="wheel-center">
+    <div id="chanceText">0%</div>
+    <div id="chanceLabel">выбери подарки</div>
+   </div>
   </div>
-  <div class="chance-line">
-    <span>Вероятность успеха</span>
-    <strong id="chanceText">50%</strong>
+  <div class="needle" id="needle"></div>
+ </div>
+ <div class="chance-caption">Оранжевый сектор — успех · тёмный сектор — неудача</div>
+
+ <div class="fields">
+  <div class="field">
+   <label>ТВОЙ ПОДАРОК</label>
+   <select id="from"></select>
   </div>
-  <div class="fields" style="margin-top:16px">
-    <div class="field">
-      <label>ТВОЙ ПОДАРОК</label>
-      <select id="from"></select>
-    </div>
-    <div class="field">
-      <label>ЖЕЛАЕМЫЙ ПОДАРОК</label>
-      <select id="to"></select>
-    </div>
+  <div class="field">
+   <label>ПОДАРОК ДЛЯ АПГРЕЙДА</label>
+   <select id="to"></select>
   </div>
-  <div class="speed">
-    <button id="slow" class="active" onclick="setSpeed('slow')">Медленно</button>
-    <button id="fast" onclick="setSpeed('fast')">Быстро</button>
-  </div>
-  <button class="main-btn" id="spin" onclick="spin()">ЗАПУСТИТЬ АПГРЕЙД</button>
-  <div class="result" id="result">Выбери подарки для начала</div>
-  <div class="note">Демонстрационный режим. Результат пока не влияет на реальные подарки или баланс.</div>
+ </div>
+ <div class="speed">
+  <button id="slow" class="active" onclick="setSpeed('slow')">Медленно</button>
+  <button id="fast" onclick="setSpeed('fast')">Быстро</button>
+ </div>
+ <button class="main-btn" id="spin" onclick="spin()">УЛУЧШИТЬ</button>
+ <div class="result" id="result">Выбери два подарка</div>
+ <div class="notice">Вероятность рассчитывается по стоимости выбранных предметов. Сейчас это демонстрационный режим: реальные подарки и баланс не списываются и не выдаются.</div>
 </section>
 
-<div class="section-head">
-  <h2>Подарки</h2><span>Цены в VOR</span>
-</div>
+<div class="section-head"><h2>Обычные подарки</h2><span>Стоимость в VOR</span></div>
 <div class="gift-list" id="giftList"></div>
 
-<div class="section-head">
-  <h2>NFT подарки</h2><span>Ориентир рынка в TON</span>
-</div>
+<div class="section-head"><h2>NFT подарки</h2><span>Коллекция</span></div>
 <div class="nft-list" id="nftList"></div>
-<div class="footer">VOR UP · Digital collectibles</div>
+<div class="notice">Изображения NFT взяты из присланных материалов. Рыночные цены и названия коллекций пока не подтверждены — не выдаём их за реальные листинги.</div>
+<div class="footer">VOR UP · Upgrade your collection</div>
 </main>
 
 <script>
 const tg=window.Telegram?.WebApp;
 tg?.ready();tg?.expand();
 
-// Защита от двойного тапа и жестов масштабирования
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
+let lastTouch=0;
 document.addEventListener("touchend",e=>{
-  const now=Date.now();
-  if(now-(window.lastTouchEnd||0)<300)e.preventDefault();
-  window.lastTouchEnd=now;
+ const now=Date.now();
+ if(now-lastTouch<300)e.preventDefault();
+ lastTouch=now;
 },{passive:false});
 
 const gifts=[
-  {name:"Мишка",symbol:"🧸",price:15},
-  {name:"Роза",symbol:"🌹",price:25},
-  {name:"Подарок",symbol:"🎁",price:25},
-  {name:"Алмаз",symbol:"◆",price:100},
-  {name:"Кольцо",symbol:"◈",price:100}
+ {name:"Сердце",price:15,img:"gift_heart.png"},
+ {name:"Мишка",price:15,img:"gift_bear.png"},
+ {name:"Подарок",price:25,img:"gift_box.png"},
+ {name:"Роза",price:25,img:"gift_rose.png"},
+ {name:"Торт",price:50,img:"gift_cake.png"},
+ {name:"Букет",price:50,img:"gift_bouquet.png"},
+ {name:"Ракета",price:50,img:"gift_rocket.png"},
+ {name:"Кубок",price:100,img:"gift_trophy.png"},
+ {name:"Кольцо",price:100,img:"gift_ring.png"},
+ {name:"Алмаз",price:100,img:"gift_diamond.png"},
+ {name:"Шампанское",price:50,img:"gift_champagne.png"}
 ];
 
-const nftGifts=[
-  ["Instant Ramen","6.66 TON","≈ $5.19"],
-  ["Moon Pendant","6.68 TON","≈ $5.20"],
-  ["Ice Cream","6.69 TON","≈ $5.21"],
-  ["Lunar Snake","6.69 TON","≈ $5.21"],
-  ["B-Day Candle","6.70 TON","≈ $5.22"],
-  ["Xmas Stocking","6.70 TON","≈ $5.22"],
-  ["Pet Snake","6.71 TON","≈ $5.23"],
-  ["Easter Egg","6.72 TON","≈ $5.23"],
-  ["Lol Pop","6.75 TON","≈ $5.08"],
-  ["Vice Cream","6.77 TON","≈ $5.08"]
+const nfts=[
+ {name:"Коллекционный предмет 01",img:"nft_01_colorful_hat.png"},
+ {name:"Коллекционный предмет 02",img:"nft_02_jester_crown.png"},
+ {name:"Коллекционный предмет 03",img:"nft_03_pixel_bucket.png"},
+ {name:"Коллекционный предмет 04",img:"nft_04_wood_mask.png"}
 ];
 
 let speed="slow",spinning=false,rotation=0;
+let lastResult=null;
 const from=document.getElementById("from");
 const to=document.getElementById("to");
 const wheel=document.getElementById("wheel");
 const needle=document.getElementById("needle");
 
-function fillSelects(){
-  gifts.forEach((g,i)=>{
-    from.add(new Option(`${g.name} · ${g.price} VOR`,i));
-    to.add(new Option(`${g.name} · ${g.price} VOR`,i));
-  });
-  from.value="0";to.value="1";
-  from.addEventListener("change",updateChance);
-  to.addEventListener("change",updateChance);
-  updateChance();
-}
-
-function renderGifts(){
-  document.getElementById("giftList").innerHTML=gifts.map((g,i)=>`
-    <button class="gift" onclick="chooseGift(${i})">
-      <div class="symbol">${g.symbol}</div>
-      <div class="name">${g.name}</div>
-      <div class="price">${g.price} VOR</div>
-    </button>
-  `).join("");
+function init(){
+ gifts.forEach((g,i)=>{
+  from.add(new Option(`${g.name} · ${g.price} VOR`,i));
+  to.add(new Option(`${g.name} · ${g.price} VOR`,i));
+ });
+ from.value="0";to.value="2";
+ from.addEventListener("change",updateChance);
+ to.addEventListener("change",updateChance);
+ document.getElementById("giftList").innerHTML=gifts.map((g,i)=>`
+  <button class="gift" onclick="chooseGift(${i})">
+   <img src="${g.img}" alt="${g.name}">
+   <div class="name">${g.name}</div>
+   <div class="price">${g.price} VOR</div>
+  </button>`).join("");
+ document.getElementById("nftList").innerHTML=nfts.map(n=>`
+  <div class="nft">
+   <img src="${n.img}" alt="${n.name}">
+   <div class="nft-name">${n.name}</div>
+   <div class="nft-price">Цена уточняется</div>
+   <div class="nft-info">NFT Telegram</div>
+  </div>`).join("");
+ updateChance();
 }
 function chooseGift(i){
-  if(spinning)return;
-  if(!window.nextGiftSlot)window.nextGiftSlot="from";
-  const target=window.nextGiftSlot;
-  document.getElementById(target).value=String(i);
-  window.nextGiftSlot=target==="from"?"to":"from";
-  updateChance();
+ if(spinning)return;
+ const target=window.nextSlot||"from";
+ document.getElementById(target).value=String(i);
+ window.nextSlot=target==="from"?"to":"from";
+ document.querySelectorAll(".gift").forEach(x=>x.classList.remove("selected"));
+ document.querySelectorAll(".gift")[i]?.classList.add("selected");
+ updateChance();
 }
-function renderNFTs(){
-  document.getElementById("nftList").innerHTML=nftGifts.map(n=>`
-    <div class="nft">
-      <div><div class="nft-name">${n[0]}</div><div class="nft-sub">Коллекционный Telegram gift</div></div>
-      <div class="nft-price">${n[1]}<small>${n[2]}</small></div>
-    </div>
-  `).join("");
-}
-function getChance(){
-  const a=gifts[Number(from.value)];
-  const b=gifts[Number(to.value)];
-  if(b.price<=a.price)return 0;
-  return Math.max(5,Math.min(90,Math.floor(a.price/b.price*85)));
+function chanceValue(){
+ const a=gifts[Number(from.value)];
+ const b=gifts[Number(to.value)];
+ if(!a||!b||b.price<=a.price)return 0;
+ return Math.max(1,Math.min(90,Math.round(a.price/b.price*85)));
 }
 function updateChance(){
-  const c=getChance();
-  wheel.style.setProperty("--chance",c+"%");
-  document.getElementById("chanceText").textContent=c+"%";
-  document.getElementById("result").textContent=
-    c? "Готово к запуску":"Выбери цель дороже исходного подарка";
-  document.getElementById("spin").disabled=spinning||!c;
+ const c=chanceValue();
+ wheel.style.setProperty("--chance",c+"%");
+ document.getElementById("chanceText").textContent=c+"%";
+ document.getElementById("chanceLabel").textContent=c?"шанс успеха":"выбери подарки";
+ document.getElementById("spin").disabled=spinning||!c;
+ if(!spinning){
+  wheel.classList.remove("success");
+  document.getElementById("result").className="result";
+  document.getElementById("result").textContent=c?"Готово к запуску":"Целевой подарок должен быть дороже";
+ }
 }
-function setSpeed(value){
-  if(spinning)return;
-  speed=value;
-  document.getElementById("slow").classList.toggle("active",value==="slow");
-  document.getElementById("fast").classList.toggle("active",value==="fast");
+function setSpeed(s){
+ if(spinning)return;
+ speed=s;
+ document.getElementById("slow").classList.toggle("active",s==="slow");
+ document.getElementById("fast").classList.toggle("active",s==="fast");
+}
+function audioTone(freq,duration,type="sine",volume=.06){
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=type;osc.frequency.value=freq;
+  gain.gain.setValueAtTime(volume,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start();osc.stop(ctx.currentTime+duration);
+  setTimeout(()=>ctx.close(),duration*1000+100);
+ }catch(e){}
+}
+function winSound(){
+ audioTone(523,.18);setTimeout(()=>audioTone(659,.18),130);
+ setTimeout(()=>audioTone(784,.3),260);
+}
+function loseSound(){
+ audioTone(220,.25,"triangle");
+ setTimeout(()=>audioTone(165,.4,"triangle"),180);
+}
+function showMessage(t){
+ document.getElementById("result").textContent=t;
 }
 function spin(){
-  if(spinning)return;
-  const chance=getChance();
-  if(!chance)return;
-  spinning=true;
-  document.getElementById("spin").disabled=true;
-  document.getElementById("result").textContent="Колесо вращается...";
-  const success=Math.random()*100<chance;
-  const duration=speed==="slow"?6500:2600;
-  const target=success
-    ?Math.random()*chance*3.6
-    :(chance*3.6+Math.random()*(360-chance*3.6));
-  rotation+=360*(speed==="slow"?7:4)+target;
-  needle.style.transition=`transform ${duration}ms cubic-bezier(.12,.75,.12,1)`;
-  needle.style.transform=`translateX(-50%) rotate(${rotation}deg)`;
-  setTimeout(()=>{
-    spinning=false;
-    document.getElementById("spin").disabled=false;
-    document.getElementById("result").textContent=success
-      ?"Успех! Демонстрационный результат"
-      :"Неудача. Попробуй ещё раз";
-    updateChance();
-  },duration+100);
+ if(spinning)return;
+ const chance=chanceValue();
+ if(!chance)return;
+ spinning=true;
+ wheel.classList.remove("success");
+ const success=Math.random()*100<chance;
+ const duration=speed==="slow"?6500:2700;
+ const successAngle=chance*3.6;
+ const finalAngle=success
+  ?Math.random()*successAngle
+  :successAngle+Math.random()*(360-successAngle);
+ rotation+=360*(speed==="slow"?7:4)+finalAngle;
+ needle.style.transition=`transform ${duration}ms cubic-bezier(.10,.75,.12,1)`;
+ needle.style.transform=`translateX(-50%) rotate(${rotation}deg)`;
+ document.getElementById("spin").disabled=true;
+ document.getElementById("result").className="result";
+ showMessage("Колесо вращается...");
+ setTimeout(()=>{
+  spinning=false;
+  document.getElementById("spin").disabled=false;
+  if(success){
+   wheel.classList.add("success");
+   document.getElementById("chanceText").style.color="#4be69a";
+   document.getElementById("result").className="result win";
+   showMessage("УСПЕХ! Подарок улучшен в демо-режиме");
+   winSound();fireworks();
+   if(navigator.vibrate)navigator.vibrate([40,40,80,40,150]);
+  }else{
+   wheel.classList.remove("success");
+   document.getElementById("chanceText").style.color="#ffca55";
+   document.getElementById("result").className="result lose";
+   showMessage("Неудача. Попробуй ещё раз");
+   loseSound();
+   if(navigator.vibrate)navigator.vibrate([180,70,180]);
+  }
+  document.getElementById("chanceText").textContent=chance+"%";
+ },duration+100);
 }
 
-// Падающий снег
-const canvas=document.getElementById("snow");
-const ctx=canvas.getContext("2d");
+// Салют при выигрыше
+const fx=document.getElementById("effects");
+const fctx=fx.getContext("2d");
+let particles=[];
+function resizeFx(){
+ fx.width=innerWidth*devicePixelRatio;
+ fx.height=innerHeight*devicePixelRatio;
+ fctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+addEventListener("resize",resizeFx);resizeFx();
+function fireworks(){
+ for(let k=0;k<5;k++){
+  const x=innerWidth*(.18+Math.random()*.64);
+  const y=innerHeight*(.2+Math.random()*.45);
+  for(let i=0;i<38;i++){
+   const a=Math.PI*2*i/38;
+   const v=1.5+Math.random()*4;
+   particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
+    life:55+Math.random()*25,color:["#ffd45b","#fff","#55e99a","#b59aff"][Math.floor(Math.random()*4)]});
+  }
+ }
+}
+function drawFx(){
+ fctx.clearRect(0,0,innerWidth,innerHeight);
+ particles=particles.filter(p=>p.life>0);
+ for(const p of particles){
+  fctx.globalAlpha=Math.min(1,p.life/35);
+  fctx.fillStyle=p.color;
+  fctx.beginPath();fctx.arc(p.x,p.y,2.2,0,Math.PI*2);fctx.fill();
+  p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.life--;
+ }
+ fctx.globalAlpha=1;
+ requestAnimationFrame(drawFx);
+}
+drawFx();
+
+// Снег
+const snow=document.getElementById("snow"),sctx=snow.getContext("2d");
 let flakes=[];
 function resizeSnow(){
-  canvas.width=innerWidth*devicePixelRatio;
-  canvas.height=innerHeight*devicePixelRatio;
-  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-  flakes=Array.from({length:65},()=>({
-    x:Math.random()*innerWidth,y:Math.random()*innerHeight,
-    r:Math.random()*1.8+.5,s:Math.random()*.65+.25,
-    drift:(Math.random()-.5)*.35,alpha:Math.random()*.4+.15
-  }));
+ snow.width=innerWidth*devicePixelRatio;
+ snow.height=innerHeight*devicePixelRatio;
+ sctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ flakes=Array.from({length:65},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.6+Math.random()*1.5,s:.3+Math.random()*.7,a:.15+Math.random()*.4}));
 }
 function drawSnow(){
-  ctx.clearRect(0,0,innerWidth,innerHeight);
-  for(const f of flakes){
-    ctx.beginPath();
-    ctx.fillStyle=`rgba(255,255,255,${f.alpha})`;
-    ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
-    ctx.fill();
-    f.y+=f.s;f.x+=f.drift;
-    if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}
-    if(f.x>innerWidth+5)f.x=-5;
-    if(f.x< -5)f.x=innerWidth+5;
-  }
-  requestAnimationFrame(drawSnow);
+ sctx.clearRect(0,0,innerWidth,innerHeight);
+ flakes.forEach(f=>{
+  sctx.fillStyle=`rgba(255,255,255,${f.a})`;
+  sctx.beginPath();sctx.arc(f.x,f.y,f.r,0,Math.PI*2);sctx.fill();
+  f.y+=f.s;f.x+=Math.sin(f.y/35)*.25;
+  if(f.y>innerHeight+3){f.y=-3;f.x=Math.random()*innerWidth}
+ });
+ requestAnimationFrame(drawSnow);
 }
 addEventListener("resize",resizeSnow);
-resizeSnow();drawSnow();
-fillSelects();renderGifts();renderNFTs();
+resizeSnow();drawSnow();init();
 </script>
 </body>
 </html>
+
