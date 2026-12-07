@@ -4,53 +4,252 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Mini App</title>
+  <meta name="theme-color" content="#09090e">
+  <title>VOR UP</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: #10131c;
-      color: white;
+      background: #09090e;
+      color: #fff;
       font-family: Arial, sans-serif;
-      text-align: center;
-      padding: 30px 20px;
+      padding: 20px;
     }
-    .card {
-      background: #1c2230;
-      padding: 30px 20px;
-      border-radius: 20px;
-      margin-top: 40px;
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
     }
-    h1 { font-size: 28px; }
+    .logo {
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+    .logo span { color: #b58aff; }
     .balance {
-      font-size: 35px;
-      color: #55e69a;
-      margin: 25px;
-    }
-    button {
-      background: #55e69a;
-      color: #10131c;
-      border: none;
-      border-radius: 12px;
-      padding: 16px 35px;
-      font-size: 18px;
+      background: #191722;
+      border: 1px solid #393044;
+      padding: 12px 16px;
+      border-radius: 14px;
       font-weight: bold;
+      color: #d7baff;
+    }
+    .hero {
+      background: linear-gradient(135deg,#25183b,#11111b);
+      border: 1px solid #49345f;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 25px;
+    }
+    .hero h1 { font-size: 27px; margin: 0 0 10px; }
+    .hero p { color: #aaa1b7; font-size: 14px; }
+    button {
+      border: 0;
+      border-radius: 13px;
+      padding: 14px 20px;
+      background: linear-gradient(100deg,#a66bff,#7543d7);
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .section-title {
+      font-size: 19px;
+      font-weight: bold;
+      margin: 25px 0 15px;
+    }
+    .gifts {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 12px;
+    }
+    .gift {
+      background: #15141d;
+      border: 1px solid #292532;
+      border-radius: 17px;
+      padding: 17px 10px;
+      text-align: center;
+    }
+    .gift-icon { font-size: 43px; }
+    .gift-name { margin-top: 9px; font-weight: bold; }
+    .gift-price { color: #b58aff; margin-top: 7px; }
+    .upgrade {
+      background: #15141d;
+      border: 1px solid #393044;
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+    }
+    .upgrade-slots {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin: 25px 0;
+    }
+    .slot {
+      width: 105px;
+      height: 110px;
+      background: #211b2c;
+      border: 1px dashed #7655a1;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .slot span { font-size: 35px; }
+    .chance { color: #c9a6ff; margin: 18px 0; }
+    .full { width: 100%; }
+    .bottom {
+      display: flex;
+      gap: 10px;
+      margin-top: 25px;
+    }
+    .bottom button { flex: 1; }
+    .secondary {
+      background: #211d2b;
+      border: 1px solid #49345f;
+    }
+    #message {
+      color: #d7baff;
+      margin-top: 15px;
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
-  <h1>🚀 MINI APP</h1>
-  <div class="card">
-    <h2>Твой баланс</h2>
-    <div class="balance">0 ⭐</div>
-    <button onclick="alert('Приложение работает!')">
-      Начать
-    </button>
+  <header class="header">
+    <div class="logo">VOR <span>UP</span></div>
+    <div class="balance">✦ <span id="balance">100</span> VOR</div>
+  </header>
+
+  <section class="hero">
+    <h1>Прокачай свой подарок</h1>
+    <p>Выбирай подарки, повышай их ценность и открывай новые возможности.</p>
+    <button onclick="scrollToUpgrade()">Начать апгрейд</button>
+  </section>
+
+  <div class="section-title">🎁 Популярные подарки</div>
+  <div class="gifts" id="gifts"></div>
+
+  <div class="section-title" id="upgrade-title">⚡ Апгрейд</div>
+  <section class="upgrade">
+    <div class="upgrade-slots">
+      <div class="slot">
+        <span id="from-icon">🎁</span>
+        <small id="from-name">Твой подарок</small>
+      </div>
+      <div style="font-size:25px;color:#b58aff">➜</div>
+      <div class="slot">
+        <span id="to-icon">💎</span>
+        <small id="to-name">Новый подарок</small>
+      </div>
+    </div>
+    <div class="chance" id="chance">Выбери два подарка</div>
+    <button class="full" onclick="upgrade()">ПОПРОБОВАТЬ АПГРЕЙД</button>
+    <div id="message"></div>
+  </section>
+
+  <div class="bottom">
+    <button class="secondary" onclick="promo()">Пополнить VOR</button>
+    <button class="secondary" onclick="showProfile()">Профиль</button>
   </div>
+
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    const tg = window.Telegram?.WebApp;
+    tg?.ready();
+    tg?.expand();
+
+    let balance = 100;
+    let selectedFrom = null;
+    let selectedTo = null;
+
+    const gifts = [
+      {name:"Мишка", icon:"🧸", price:20},
+      {name:"Роза", icon:"🌹", price:35},
+      {name:"Алмаз", icon:"💎", price:60},
+      {name:"Корона", icon:"👑", price:100},
+      {name:"Звезда", icon:"🌟", price:150},
+      {name:"Ракета", icon:"🚀", price:250}
+    ];
+
+    function renderGifts() {
+      document.getElementById("gifts").innerHTML = gifts.map((g,i) => `
+        <div class="gift" onclick="selectGift(${i})">
+          <div class="gift-icon">${g.icon}</div>
+          <div class="gift-name">${g.name}</div>
+          <div class="gift-price">${g.price} VOR</div>
+        </div>
+      `).join("");
+    }
+
+    function selectGift(i) {
+      const gift = gifts[i];
+
+      if (!selectedFrom) {
+        selectedFrom = gift;
+        document.getElementById("from-icon").textContent = gift.icon;
+        document.getElementById("from-name").textContent = gift.name;
+      } else {
+        selectedTo = gift;
+        document.getElementById("to-icon").textContent = gift.icon;
+        document.getElementById("to-name").textContent = gift.name;
+      }
+
+      updateChance();
+      document.getElementById("message").textContent = "";
+    }
+
+    function updateChance() {
+      if (!selectedFrom || !selectedTo) return;
+      if (selectedTo.price <= selectedFrom.price) {
+        document.getElementById("chance").textContent =
+          "Выбери подарок дороже исходного";
+        return;
+      }
+      const chance = Math.max(5, Math.floor(
+        selectedFrom.price / selectedTo.price * 85
+      ));
+      document.getElementById("chance").textContent =
+        "Шанс успеха: " + chance + "%";
+    }
+
+    function upgrade() {
+      if (!selectedFrom || !selectedTo) {
+        return showMessage("Сначала выбери два подарка");
+      }
+      if (selectedTo.price <= selectedFrom.price) {
+        return showMessage("Целевой подарок должен быть дороже");
+      }
+      showMessage("Демонстрационный интерфейс. Реальный апгрейд пока не подключён.");
+    }
+
+    function promo() {
+      const code = prompt("Введи промокод:");
+      if (code) {
+        showMessage("Проверка промокодов пока не подключена");
+      }
+    }
+
+    function showProfile() {
+      showMessage("Твой баланс: " + balance + " VOR");
+    }
+
+    function showMessage(text) {
+      document.getElementById("message").textContent = text;
+    }
+
+    function scrollToUpgrade() {
+      document.getElementById("upgrade-title").scrollIntoView({
+        behavior:"smooth"
+      });
+    }
+
+    renderGifts();
   </script>
 </body>
 </html>
+
