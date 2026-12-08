@@ -503,7 +503,19 @@ $('confirmBalance').onclick=()=>{
 $('shopButton').onclick=()=>openOverlay('shopOverlay');
 $('depositBtn').onclick=()=>openOverlay('depositOverlay');
 $('withdrawBtn').onclick=()=>{$('withdrawAmount').value='';$('withdrawBalance').textContent=money(balance)+' VOR';openOverlay('withdrawOverlay')};
-$('redeemPromo').onclick=()=>toast('Промокод не найден');
+$('redeemPromo').onclick=async()=>{
+ const code=$('promoInput').value.trim();
+ if(!code){toast('Введи промокод');return}
+ if(!serverReady){toast('Сервер ещё подключается');return}
+ $('redeemPromo').disabled=true;
+ try{
+  const response=await apiRequest('/api/action',{method:'POST',body:JSON.stringify({action:'promo',code})});
+  const reward=Number(response.result?.reward||0);
+  $('promoInput').value='';await refreshServerState();closeOverlay('depositOverlay');
+  toast('Промокод активирован: +'+reward+' VOR');
+ }catch(error){toast(error.message)}
+ finally{$('redeemPromo').disabled=false}
+};
 $('sendWithdraw').onclick=()=>{
  const amount=Math.floor(Number($('withdrawAmount').value));
  if(!Number.isFinite(amount)||amount<1){toast('Укажи сумму больше нуля');return}
