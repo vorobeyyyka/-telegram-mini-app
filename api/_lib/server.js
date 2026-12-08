@@ -33,7 +33,7 @@ export function verifyTelegramInitData(initData) {
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
-  const secretKey = createHmac("sha256", BOT_TOKEN).update("WebAppData").digest();
+  const secretKey = createHmac("sha256", "WebAppData").update(BOT_TOKEN).digest();
   const calculatedHash = createHmac("sha256", secretKey).update(dataCheckString).digest();
   const suppliedHash = Buffer.from(receivedHash, "hex");
   if (suppliedHash.length !== calculatedHash.length || !timingSafeEqual(suppliedHash, calculatedHash)) {
