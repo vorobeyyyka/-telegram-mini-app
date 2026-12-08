@@ -4,6 +4,7 @@ const ACTIONS = {
   buy: { rpc: "vorup_buy_gift", args: (id, body) => ({ p_telegram_id: id, p_gift_id: Number(body.gift_id) }) },
   sell: { rpc: "vorup_sell_gift", args: (id, body) => ({ p_telegram_id: id, p_gift_id: Number(body.gift_id) }) },
   daily: { rpc: "vorup_claim_daily", args: id => ({ p_telegram_id: id }) },
+  promo: { rpc: "vorup_redeem_promo", args: (id, body) => ({ p_telegram_id: id, p_code: String(body.code || "").trim().toUpperCase() }) },
   case: { rpc: "vorup_open_case", args: id => ({ p_telegram_id: id }) },
   upgrade: { rpc: "vorup_run_upgrade", args: (id, body) => ({
     p_telegram_id: id,
@@ -36,7 +37,7 @@ export default async function handler(req, res) {
     return json(res, 200, { result });
   } catch (error) {
     const message = String(error.message || "");
-    const known = ["INSUFFICIENT_BALANCE", "GIFT_NOT_OWNED", "DAILY_ALREADY_CLAIMED", "CASE_COOLDOWN", "INVALID_GIFT", "PLAYER_NOT_FOUND", "INVALID_TARGET", "INVALID_STAKE", "EMPTY_STAKE"];
+    const known = ["INSUFFICIENT_BALANCE", "GIFT_NOT_OWNED", "DAILY_ALREADY_CLAIMED", "CASE_COOLDOWN", "INVALID_GIFT", "PLAYER_NOT_FOUND", "INVALID_TARGET", "INVALID_STAKE", "EMPTY_STAKE", "PROMO_INVALID", "PROMO_ALREADY_USED", "PROMO_EXPIRED"];
     const code = known.find(x => message.includes(x));
     if (code) return json(res, 409, { error: code });
     console.error("POST /api/action failed:", error);
