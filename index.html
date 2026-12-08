@@ -332,6 +332,22 @@ tg?.ready();tg?.expand();
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('ru-RU');
 const DAY=24*60*60*1000;
+let serverReady=false;
+async function apiRequest(path,options={}){
+ const response=await fetch(path,{...options,headers:{'Content-Type':'application/json','x-telegram-init-data':tg?.initData||'',...(options.headers||{})}});
+ const data=await response.json().catch(()=>({error:'Некорректный ответ сервера'}));
+ if(!response.ok)throw new Error(data.error||'Ошибка сервера');
+ return data;
+}
+async function refreshServerState(){
+ const data=await apiRequest('/api/me');
+ balance=Number(data.player?.balance||0);inventory=Array.isArray(data.inventory)?data.inventory:[];
+ wins=Number(data.player?.wins||0);losses=Number(data.player?.losses||0);bestWin=Number(data.player?.best_win||0);
+ bestGiftName=bestWin?(gifts.find(g=>g.price===bestWin)?.name||'Лучший выигрыш'):'Пока нет побед';
+ lastDaily=data.last_daily?new Date(data.last_daily+'T00:00:00').getTime():0;
+ lastCase=data.last_case?new Date(data.last_case).getTime():0;
+ serverReady=true;renderAll();renderBonusTimers();
+}
 
 const gifts=[
  {name:'Мишка',price:15,img:'./gift_bear.png',emoji:'🧸'},
@@ -360,24 +376,14 @@ const casePrizes=[
 function loadJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v===null?fallback:v}catch(e){return fallback}}
 function loadNum(key,fallback){const n=Number(localStorage.getItem(key));return Number.isFinite(n)?n:fallback}
 function setStore(key,value){localStorage.setItem(key,String(value))}
-let balance=Math.max(0,loadNum('vor_balance',100));
-let inventory=loadJSON('vor_inventory',[]);
-if(!Array.isArray(inventory))inventory=[];
-inventory=inventory.filter(id=>Number.isInteger(id)&&gifts[id]);
-let wins=loadNum('vor_wins',0),losses=loadNum('vor_losses',0);
-let bestWin=loadNum('vor_best_win',0);
-let bestGiftName=localStorage.getItem('vor_best_gift')||'Пока нет побед';
-let lastDaily=loadNum('vor_daily_time',0),lastCase=loadNum('vor_case_time',0);
+let balance=0,inventory=[],wins=0,losses=0,bestWin=0;
+let bestGiftName='Пока нет побед';
+let lastDaily=0,lastCase=0;
 let refCount=loadNum('vor_ref_count',0);
 let sourceMode=null,selectedGiftIds=[],selectedBet=0,targetId=null;
 let speed='slow',busy=false,soundOn=true,needleRotation=0,caseBusy=false;
 
-function save(){
- setStore('vor_balance',balance);setStore('vor_inventory',JSON.stringify(inventory));
- setStore('vor_wins',wins);setStore('vor_losses',losses);
- setStore('vor_best_win',bestWin);setStore('vor_best_gift',bestGiftName);
- renderAll();
-}
+function save(){renderAll();}
 function toast(message){
  $('toast').textContent=message;$('toast').classList.add('show');
  clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),2500);
@@ -423,15 +429,17 @@ function renderTargetCatalog(){
   $('message').textContent='Цель выбрана: '+gifts[targetId].name;$('message').className='game-message';updateMain();
  });
 }
-function buyGift(id){
- const g=gifts[id];if(balance<g.price){toast('Недостаточно VOR');return}
- balance-=g.price;inventory.push(id);save();renderSourceCatalog();toast('Куплено: '+g.name);
+async function buyGift(id){
+ const g=gifts[id];if(!serverReady){toast('Сервер ещё подключается');return}
+ if(balance<g.price){toast('Недостаточно VOR');return}
+ try{await apiRequest('/api/action',{method:'POST',body:JSON.stringify({action:'buy',gift_id:id})});await refreshServerState();renderSourceCatalog();toast('Куплено: '+g.name)}
+ catch(e){toast(e.message)}
 }
-function sellGift(i){
- if(i<0||i>=inventory.length)return;
- const id=inventory[i],refund=Math.floor(gifts[id].price*.7);
- inventory.splice(i,1);selectedGiftIds=selectedGiftIds.filter(x=>x!==i).map(x=>x>i?x-1:x);
- balance+=refund;save();renderSourceCatalog();toast('Продано за '+refund+' VOR');
+async function sellGift(i){
+ if(!serverReady||i<0||i>=inventory.length)return;
+ const id=inventory[i];
+ try{await apiRequest('/api/action',{method:'POST',body:JSON.stringify({action:'sell',gift_id:id})});selectedGiftIds=[];await refreshServerState();renderSourceCatalog();toast('Подарок продан')}
+ catch(e){toast(e.message)}
 }
 function sourceValue(){
  if(sourceMode==='balance')return selectedBet;
@@ -511,43 +519,35 @@ $('giftShortcut').onclick=()=>$('sourceButton').click();
 
 /* Апгрейдер */
 $('upgradeButton').onclick=runUpgrade;
-function runUpgrade(){
+async function runUpgrade(){
  if(busy)return;
- const value=sourceValue(),chance=chanceValue();
+ const value=sourceValue();
  if(!value||targetId===null){toast('Выбери ставку и подарок');return}
+ if(!serverReady){toast('Сервер ещё подключается');return}
  if(sourceMode==='balance'&&selectedBet>balance){toast('Недостаточно VOR');return}
  if(sourceMode==='gifts'&&!selectedGiftIds.length){toast('Выбери исходные подарки');return}
- const target=gifts[targetId],success=Math.random()*100<chance;
- // Сектор начинается внизу под стрелкой. Стрелка указывает радиально наружу.
+ const target=gifts[targetId],stakeGiftIds=sourceMode==='gifts'?selectedGiftIds.map(i=>inventory[i]):[];
+ let result;
+ try{
+  const response=await apiRequest('/api/action',{method:'POST',body:JSON.stringify({action:'upgrade',balance_stake:sourceMode==='balance'?selectedBet:0,gift_ids:stakeGiftIds,target_gift_id:targetId})});
+  result=response.result;
+ }catch(error){toast(error.message);return}
+ const success=!!result.won,chance=Number(result.chance)||1;
  const targetAngle=success?Math.random()*chance*3.6:chance*3.6+Math.random()*(360-chance*3.6);
- const current=((needleRotation%360)+360)%360;
- const currentPointer=(180+current)%360;
- const delta=(targetAngle-currentPointer+360)%360;
- const turns=speed==='slow'?7:4;
- needleRotation+=turns*360+delta;
- busy=true;$('upgradeButton').disabled=true;$('message').className='game-message';
- $('message').textContent='Колесо вращается…';$('wheelWrap').classList.remove('win','lose');
- if(sourceMode==='balance')balance-=selectedBet;
- else [...selectedGiftIds].sort((a,b)=>b-a).forEach(i=>inventory.splice(i,1));
- save();
+ const current=((needleRotation%360)+360)%360,currentPointer=(180+current)%360;
+ const delta=(targetAngle-currentPointer+360)%360,turns=speed==='slow'?7:4;
+ needleRotation+=turns*360+delta;busy=true;$('upgradeButton').disabled=true;
+ $('message').className='game-message';$('message').textContent='Колесо вращается…';$('wheelWrap').classList.remove('win','lose');
  const duration=speed==='slow'?6000:2800;
  $('needle').style.transition=`transform ${duration}ms cubic-bezier(.10,.72,.12,1)`;
  $('needle').style.transform=`rotate(${needleRotation}deg)`;
- setTimeout(()=>{
-  if(success){
-   inventory.push(targetId);wins++;
-   if(target.price>bestWin){bestWin=target.price;bestGiftName=target.name}
-   $('wheelWrap').classList.add('win');$('message').className='game-message win';
-   $('message').textContent='ПОБЕДА! Ты получил: '+target.name;
-   winSound();fireworksBurst();if(navigator.vibrate)navigator.vibrate([60,50,100,50,160]);
-  }else{
-   losses++;$('wheelWrap').classList.add('lose');$('message').className='game-message lose';
-   $('message').textContent='НЕУДАЧА. Ставка потеряна.';
-   loseSound();if(navigator.vibrate)navigator.vibrate([180,70,180]);
-  }
-  sourceMode=null;selectedGiftIds=[];selectedBet=0;targetId=null;busy=false;
-  $('needle').style.transition='none';needleRotation=((needleRotation%360)+360)%360;
-  $('needle').style.transform=`rotate(${needleRotation}deg)`;save();
+ setTimeout(async()=>{
+  if(success){$('wheelWrap').classList.add('win');$('message').className='game-message win';$('message').textContent='ПОБЕДА! Ты получил: '+target.name;winSound();fireworksBurst();if(navigator.vibrate)navigator.vibrate([60,50,100,50,160]);}
+  else{$('wheelWrap').classList.add('lose');$('message').className='game-message lose';$('message').textContent='НЕУДАЧА. Ставка потеряна.';loseSound();if(navigator.vibrate)navigator.vibrate([180,70,180]);}
+  await refreshServerState().catch(error=>toast('Не удалось обновить профиль: '+error.message));
+  sourceMode=null;selectedGiftIds=[];selectedBet=0;targetId=null;busy=false;$('upgradeButton').disabled=false;
+  $('needle').style.transition='none';needleRotation=((needleRotation%360)+360)%360;$('needle').style.transform=`rotate(${needleRotation}deg)`;
+  renderSourceCatalog();updateMain();
  },duration+100);
 }
 
@@ -617,14 +617,15 @@ function renderBonusTimers(){
  $('dailyTimer').textContent=dailyLeft>0?'Следующий бонус через '+timeText(dailyLeft):'Бонус доступен сейчас';
  $('caseTimer').textContent=caseLeft>0?'Следующий кейс через '+timeText(caseLeft):'Кейс доступен сейчас';
 }
-function claimDaily(){
+async function claimDaily(){
+ if(!serverReady){toast('Сервер ещё подключается');return}
  if(remaining(lastDaily)>0){toast('Ежедневный бонус уже получен');return}
- const reward=weightedPick(dailyRewards).v;
- balance+=reward;lastDaily=Date.now();setStore('vor_daily_time',lastDaily);save();
- $('dailyPreview').textContent='+'+reward+' VOR';
- toast('Тебе выпало '+reward+' VOR!');
- if(navigator.vibrate)navigator.vibrate([50,40,80]);
- renderBonusTimers();
+ try{
+  const response=await apiRequest('/api/action',{method:'POST',body:JSON.stringify({action:'daily'})});
+  const reward=Number(response.result?.reward||0);await refreshServerState();
+  $('dailyPreview').textContent='+'+reward+' VOR';toast('Тебе выпало '+reward+' VOR!');
+  if(navigator.vibrate)navigator.vibrate([50,40,80]);
+ }catch(error){toast(error.message)}
 }
 $('dailyButton').onclick=claimDaily;
 
@@ -641,33 +642,24 @@ function buildCaseStrip(winner){
  track.style.transition='none';track.style.transform='translateX(0px)';
  return 27;
 }
-function openCase(){
+async function openCase(){
  if(caseBusy)return;
+ if(!serverReady){toast('Сервер ещё подключается');return}
  if(remaining(lastCase)>0){toast('Ежедневный кейс ещё недоступен');return}
- caseBusy=true;
- const prize=weightedPick(casePrizes);
- buildCaseStrip(prize);
- openOverlay('caseOverlay');
- $('caseResult').textContent='Открываем кейс…';
- $('spinCaseButton').disabled=true;
- $('spinCaseButton').textContent='Открываем…';
- const track=$('caseTrack'),stage=$('caseTrack').parentElement;
- const itemWidth=113,center=stage.clientWidth/2;
- const jitter=(Math.random()-.5)*35;
+ caseBusy=true;let prize;
+ try{
+  const response=await apiRequest('/api/action',{method:'POST',body:JSON.stringify({action:'case'})}),r=response.result||{};
+  prize=r.type==='money'?{type:'money',value:Number(r.value),label:r.label}:{type:'gift',gift:Number(r.value),label:r.label};
+ }catch(error){caseBusy=false;toast(error.message);return}
+ buildCaseStrip(prize);openOverlay('caseOverlay');$('caseResult').textContent='Открываем кейс…';
+ $('spinCaseButton').disabled=true;$('spinCaseButton').textContent='Открываем…';
+ const track=$('caseTrack'),stage=track.parentElement,itemWidth=113,center=stage.clientWidth/2,jitter=(Math.random()-.5)*35;
  const finalX=-(27*itemWidth+itemWidth/2-center+jitter);
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  track.style.transition='transform 6.5s cubic-bezier(.08,.72,.12,1)';
-  track.style.transform=`translateX(${finalX}px)`;
- }));
- setTimeout(()=>{
-  if(prize.type==='money')balance+=prize.value;
-  else inventory.push(prize.gift);
-  lastCase=Date.now();setStore('vor_case_time',lastCase);
-  $('caseResult').textContent='Твой приз: '+prize.label;
-  $('spinCaseButton').disabled=true;$('spinCaseButton').textContent='Кейс уже открыт';
-  caseBusy=false;save();renderBonusTimers();fireworksBurst();
-  if(navigator.vibrate)navigator.vibrate([60,50,120]);
-  toast('Получено: '+prize.label);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{track.style.transition='transform 6.5s cubic-bezier(.08,.72,.12,1)';track.style.transform=`translateX(${finalX}px)`;}));
+ setTimeout(async()=>{
+  $('caseResult').textContent='Твой приз: '+prize.label;$('spinCaseButton').disabled=true;$('spinCaseButton').textContent='Кейс уже открыт';caseBusy=false;
+  await refreshServerState().catch(error=>toast('Не удалось обновить профиль: '+error.message));
+  fireworksBurst();if(navigator.vibrate)navigator.vibrate([60,50,120]);toast('Получено: '+prize.label);
  },6700);
 }
 $('openCaseButton').onclick=openCase;
@@ -724,6 +716,7 @@ setInterval(renderBonusTimers,1000);
 resizeSnow();resizeFireworks();snowLoop();fireworksLoop();
 renderReferral();renderAll();renderBonusTimers();
 showPage('gamesPage');
+refreshServerState().catch(()=>{serverReady=false;toast('Не удалось подключиться. Открой VOR UP через Telegram.')});
 
 /* Если пользователь открыл бота по реферальному параметру, сохраняем
    приглашение на устройстве. Серверное подтверждение награды подключается отдельно. */
