@@ -728,7 +728,7 @@ setInterval(renderBonusTimers,1000);
 resizeSnow();resizeFireworks();snowLoop();fireworksLoop();
 renderReferral();renderAll();renderBonusTimers();
 showPage('gamesPage');
-refreshServerState().catch(()=>{serverReady=false;toast('Не удалось подключиться. Открой VOR UP через Telegram.')});
+refreshServerState().catch(e=>{serverReady=false;toast('Ошибка сервера: '+(e?.message||'неизвестная ошибка'))});
 
 /* Если пользователь открыл бота по реферальному параметру, сохраняем
    приглашение на устройстве. Серверное подтверждение награды подключается отдельно. */
