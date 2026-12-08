@@ -179,3 +179,121 @@ grant execute on function public.vorup_buy_gift(bigint,integer) to service_role;
 grant execute on function public.vorup_sell_gift(bigint,integer) to service_role;
 grant execute on function public.vorup_claim_daily(bigint) to service_role;
 grant execute on function public.vorup_open_case(bigint) to service_role;
+
+
+create or replace function public.vorup_run_upgrade(
+  p_telegram_id bigint,
+  p_balance_stake bigint,
+  p_gift_ids integer[],
+  p_target_gift_id integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_player players%rowtype;
+  v_target_price integer;
+  v_stake_value bigint := 0;
+  v_chance integer;
+  v_won boolean;
+  v_balance bigint;
+  v_wins integer;
+  v_losses integer;
+  v_best bigint;
+  v_gift_id integer;
+  v_need integer;
+  v_have integer;
+  v_target_name text;
+begin
+  v_target_price := case p_target_gift_id
+    when 0 then 15 when 1 then 25 when 2 then 25 when 3 then 15
+    when 4 then 50 when 5 then 50 when 6 then 50 when 7 then 100
+    when 8 then 100 when 9 then 100 when 10 then 50
+    else null end;
+  if v_target_price is null then raise exception 'INVALID_TARGET'; end if;
+  if coalesce(p_balance_stake,0)<0 or coalesce(array_length(p_gift_ids,1),0)>50 then
+    raise exception 'INVALID_STAKE';
+  end if;
+  if coalesce(p_balance_stake,0)=0 and coalesce(array_length(p_gift_ids,1),0)=0 then
+    raise exception 'EMPTY_STAKE';
+  end if;
+
+  select * into v_player from players where telegram_id=p_telegram_id for update;
+  if not found then raise exception 'PLAYER_NOT_FOUND'; end if;
+  if p_balance_stake>v_player.balance then raise exception 'INSUFFICIENT_BALANCE'; end if;
+
+  v_stake_value := coalesce(p_balance_stake,0);
+  if coalesce(array_length(p_gift_ids,1),0)>0 then
+    for v_gift_id, v_need in
+      select gift_id, count(*)::integer
+      from unnest(p_gift_ids) as gift_id
+      group by gift_id
+    loop
+      if v_gift_id<0 or v_gift_id>10 then raise exception 'INVALID_GIFT'; end if;
+      select quantity into v_have from inventory
+        where telegram_id=p_telegram_id and gift_id=v_gift_id for update;
+      if coalesce(v_have,0)<v_need then raise exception 'GIFT_NOT_OWNED'; end if;
+      v_stake_value := v_stake_value + v_need * case v_gift_id
+        when 0 then 15 when 1 then 25 when 2 then 25 when 3 then 15
+        when 4 then 50 when 5 then 50 when 6 then 50 when 7 then 100
+        when 8 then 100 when 9 then 100 when 10 then 50 end;
+    end loop;
+  end if;
+
+  v_chance := greatest(1,least(90,floor(v_stake_value::numeric/v_target_price*85)::integer));
+  v_won := random()*100 < v_chance;
+
+  if p_balance_stake>0 then
+    update players set balance=balance-p_balance_stake where telegram_id=p_telegram_id;
+  end if;
+  if coalesce(array_length(p_gift_ids,1),0)>0 then
+    for v_gift_id, v_need in
+      select gift_id, count(*)::integer
+      from unnest(p_gift_ids) as gift_id
+      group by gift_id
+    loop
+      update inventory set quantity=quantity-v_need
+        where telegram_id=p_telegram_id and gift_id=v_gift_id;
+      delete from inventory where telegram_id=p_telegram_id and gift_id=v_gift_id and quantity<=0;
+    end loop;
+  end if;
+
+  v_target_name := case p_target_gift_id
+    when 0 then 'Мишка' when 1 then 'Роза' when 2 then 'Подарок'
+    when 3 then 'Сердце' when 4 then 'Торт' when 5 then 'Букет'
+    when 6 then 'Ракета' when 7 then 'Кубок' when 8 then 'Кольцо'
+    when 9 then 'Алмаз' when 10 then 'Шампанское' end;
+
+  if v_won then
+    update inventory set quantity=quantity+1
+      where telegram_id=p_telegram_id and gift_id=p_target_gift_id;
+    if not found then
+      insert into inventory(telegram_id,gift_id,quantity) values(p_telegram_id,p_target_gift_id,1);
+    end if;
+    update players set wins=wins+1,
+      best_win=greatest(best_win,v_target_price)
+      where telegram_id=p_telegram_id;
+    insert into public_wins(display_name,gift_name,multiplier)
+      values(v_player.display_name,v_target_name,round(v_target_price::numeric/greatest(v_stake_value,1),2));
+  else
+    update players set losses=losses+1 where telegram_id=p_telegram_id;
+  end if;
+
+  insert into upgrades(telegram_id,stake_value,target_gift_id,target_value,chance,won)
+    values(p_telegram_id,v_stake_value,p_target_gift_id,v_target_price,v_chance,v_won);
+
+  select balance,wins,losses,best_win into v_balance,v_wins,v_losses,v_best
+    from players where telegram_id=p_telegram_id;
+  return jsonb_build_object(
+    'won',v_won,'chance',v_chance,'balance',v_balance,
+    'wins',v_wins,'losses',v_losses,'best_win',v_best,
+    'target_gift_id',p_target_gift_id,'target_name',v_target_name,
+    'target_value',v_target_price,'stake_value',v_stake_value
+  );
+end;
+$$;
+
+revoke all on function public.vorup_run_upgrade(bigint,bigint,integer[],integer) from public, anon, authenticated;
+grant execute on function public.vorup_run_upgrade(bigint,bigint,integer[],integer) to service_role;
