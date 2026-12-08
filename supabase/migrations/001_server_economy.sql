@@ -227,9 +227,9 @@ begin
   v_stake_value := coalesce(p_balance_stake,0);
   if coalesce(array_length(p_gift_ids,1),0)>0 then
     for v_gift_id, v_need in
-      select gift_id, count(*)::integer
-      from unnest(p_gift_ids) as gift_id
-      group by gift_id
+      select u.gift_id, count(*)::integer
+      from unnest(p_gift_ids) as u(gift_id)
+      group by u.gift_id
     loop
       if v_gift_id<0 or v_gift_id>10 then raise exception 'INVALID_GIFT'; end if;
       select quantity into v_have from inventory
@@ -250,9 +250,9 @@ begin
   end if;
   if coalesce(array_length(p_gift_ids,1),0)>0 then
     for v_gift_id, v_need in
-      select gift_id, count(*)::integer
-      from unnest(p_gift_ids) as gift_id
-      group by gift_id
+      select u.gift_id, count(*)::integer
+      from unnest(p_gift_ids) as u(gift_id)
+      group by u.gift_id
     loop
       update inventory set quantity=quantity-v_need
         where telegram_id=p_telegram_id and gift_id=v_gift_id;
