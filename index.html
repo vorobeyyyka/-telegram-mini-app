@@ -546,7 +546,8 @@ document.addEventListener('error',e=>{
 
 function renderPaidCases(){const root=$('caseShopCatalog');root.innerHTML=paidCases.map((c,i)=>`<div class="catalog-card"><div class="image-fallback">🎁</div><b>${c.name}</b><small>${money(c.price)} TONNA</small><button data-paid-case="${i}" ${balance<c.price?'disabled':''}>Открыть</button></div>`).join('');root.querySelectorAll('[data-paid-case]').forEach(b=>b.onclick=()=>buyAndOpenCase(Number(b.dataset.paidCase)));}
 async function buyAndOpenCase(index){const c=paidCases[index];if(!c||balance<c.price){toast('Не хватает TONNA');return;}const state=getLocalState();state.balance-=c.price;const affordable=gifts.map((g,id)=>({g,id})).filter(x=>x.g.price<=Math.max(c.price,50));const pool=affordable.length?affordable:gifts.map((g,id)=>({g,id}));const weights=pool.map(x=>({id:x.id,w:1/Math.max(1,x.g.price)}));let roll=Math.random()*weights.reduce((a,x)=>a+x.w,0),picked=weights[0].id;for(const x of weights){roll-=x.w;if(roll<=0){picked=x.id;break;}}state.inventory.push(picked);putLocalState(state);await refreshServerState();renderPaidCases();closeOverlay('caseShopOverlay');toast('Кейс открыт! Выпало: '+gifts[picked].name+' ('+gifts[picked].price+' TONNA)');fireworksBurst();}
-\nfunction renderInventory(){
+
+function renderInventory(){
  const root=$('inventory');
  if(!inventory.length){root.innerHTML='<div class="empty-inventory">Инвентарь пока пуст. Загляни в магазин.</div>';return}
  root.innerHTML=inventory.map((id,i)=>{const g=gifts[id];return `<div class="inventory-card">${imageHTML(g)}<b>${g.name}</b><small>${g.price} TONNA</small><button data-sell="${i}">Продать ${Math.floor(g.price*.7)}</button></div>`}).join('');
