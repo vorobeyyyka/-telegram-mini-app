@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#101329">
-<title>VOR UP</title>
+<title>Rub Down</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
@@ -158,7 +158,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="app">
  <div id="homePage" class="page active">
   <header class="header">
-   <div class="logo">VOR<span>UP</span></div>
+   <div class="logo">Rub Down</div>
    <div class="header-actions">
     <div class="balance-pill">✦ <b id="topBalance">100</b></div>
     <button class="deposit-btn" id="depositBtn">Пополнить</button>
@@ -194,10 +194,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <button class="selection-card" id="targetButton"><div class="card-icon">⌃</div><strong>Выберите подарок для апгрейда</strong><span class="card-hint">Желаемый подарок</span></button>
    </div>
    <button class="upgrade-btn" id="upgradeButton" disabled>⌃ Улучшить<small>добавьте подарок или сумму</small></button>
-   <div class="speed-row"><button class="speed-btn active" id="slowButton">Медленно</button><button class="speed-btn" id="fastButton">Быстро</button></div>
+   <div class="speed-row"><button class="speed-btn active" id="slowButton">Медленно</button><button class="speed-btn" id="fastButton">Быстро</button><button class="speed-btn" id="absurdButton">🤡 Абсурд</button></div>
    <div class="game-message" id="message">Выберите ставку и желаемый подарок</div>
    <div class="game-info">
-    <div class="info-line"><span>Баланс:</span><b>✦ <span id="bottomBalance">100</span> VOR</b></div>
+    <div class="info-line"><span>Баланс:</span><b>✦ <span id="bottomBalance">100</span> TONNA</b></div>
     <div class="info-line"><span>Подарков в инвентаре:</span><b id="giftCount">0</b></div>
    </div>
   </section>
@@ -207,10 +207,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
  <div id="gamesPage" class="page">
   <h1 class="heading" style="margin-top:25px">Игры</h1>
-  <p class="subheading">Выбирай игру VOR UP</p>
+  <p class="subheading">Выбирай игру Rub Down</p>
   <div class="game-grid">
    <button class="game-tile" id="gameUpgrade"><span class="tile-icon">🎯</span><b>Апгрейд</b><small>Играть сейчас</small></button>
-   <div class="game-tile disabled"><span class="tile-icon">🎁</span><b>Кейсы</b><small>В разработке</small></div>
+   <button class="game-tile" id="gameCases"><span class="tile-icon">🎁</span><b>Кейсы</b><small>15 кейсов · 50–10 000 TONNA</small></button>
    <div class="game-tile disabled"><span class="tile-icon">🚀</span><b>Ракетка</b><small>В разработке</small></div>
    <div class="game-tile disabled"><span class="tile-icon">🃏</span><b>Блэкджек</b><small>В разработке</small></div>
   </div>
@@ -218,15 +218,15 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
  <div id="earnPage" class="page">
   <h1 class="heading" style="margin-top:25px">Заработок</h1>
-  <p class="subheading">Приглашай друзей и получай VOR</p>
+  <p class="subheading">Приглашай друзей и получай TONNA</p>
   <div class="feature-card">
    <h3>Пригласи друга</h3>
-   <p>Поделись своей ссылкой. За каждого нового приглашённого пользователя предусмотрена награда 5 VOR.</p>
+   <p>Поделись своей ссылкой. За каждого нового приглашённого пользователя предусмотрена награда 5 TONNA.</p>
    <div class="ref-link" id="refLink">Создаём ссылку…</div>
    <button class="feature-button" id="copyRef" style="margin-top:12px">Скопировать ссылку</button>
    <div class="info-line" style="margin-top:15px"><span>Твой реферальный код</span><b id="refCode">—</b></div>
    <div class="info-line" style="margin-top:12px"><span>Приглашено друзей</span><b id="refCount">0</b></div>
-   <div class="info-line" style="margin-top:12px"><span>Награда за друга</span><b>5 VOR</b></div>
+   <div class="info-line" style="margin-top:12px"><span>Награда за друга</span><b>5 TONNA</b></div>
   </div>
  </div>
 
@@ -235,14 +235,14 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <p class="subheading">Забирай награды каждый день</p>
   <div class="feature-card">
    <h3>Ежедневный бонус</h3>
-   <p>Случайная награда от 1 до 50 VOR. Небольшие суммы выпадают чаще, крупные — намного реже.</p>
+   <p>Случайная награда от 1 до 50 TONNA. Небольшие суммы выпадают чаще, крупные — намного реже.</p>
    <div class="reward-big" id="dailyPreview">?</div>
    <button class="feature-button" id="dailyButton">Забрать ежедневный бонус</button>
    <p id="dailyTimer" style="text-align:center;margin:12px 0 0"></p>
   </div>
   <div class="feature-card">
    <h3>Ежедневный кейс</h3>
-   <p>Открывай кейс раз в 24 часа. Внутри VOR и подарки, включая редкое кольцо.</p>
+   <p>Открывай кейс раз в 24 часа. Внутри TONNA и подарки, включая редкое кольцо.</p>
    <div style="text-align:center;font-size:55px;margin:10px 0">🎁</div>
    <button class="feature-button" id="openCaseButton">Открыть ежедневный кейс</button>
    <p id="caseTimer" style="text-align:center;margin:12px 0 0"></p>
@@ -261,7 +261,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="profile-page" id="profilePage">
  <div class="profile-header"><button class="profile-back" id="backProfile">‹</button><h2>Профиль</h2><span class="profile-brand">VOR UP</span></div>
  <div class="profile-user"><div class="profile-avatar" id="profileAvatar">V</div><h2 id="profileName">Игрок</h2><p id="profileUsername">Telegram username</p></div>
- <div class="profile-balance"><span>Твой баланс</span><b>✦ <span id="profileBalance">100</span> VOR</b></div>
+ <div class="profile-balance"><span>Твой баланс</span><b>✦ <span id="profileBalance">100</span> TONNA</b></div>
  <h3>Твоя статистика</h3>
  <div class="stats-grid">
   <div class="stat-card win"><span>Победы</span><b id="wins">0</b></div>
@@ -270,7 +270,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <div class="stat-card"><span>Процент побед</span><b id="winRate">0%</b></div>
  </div>
  <h3>Лучший выигрыш</h3>
- <div class="best-result"><span id="bestGiftName">Пока нет побед</span><b id="bestWin">0 VOR</b></div>
+ <div class="best-result"><span id="bestGiftName">Пока нет побед</span><b id="bestWin">0 TONNA</b></div>
  <div class="profile-extra">
   <div>Ежедневный бонус<b id="profileDaily">Не получен</b></div>
   <div>Кейс<b id="profileCase">Не открыт</b></div>
@@ -280,9 +280,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <!-- Ставка -->
 <div class="overlay" id="sourceOverlay"><div class="sheet">
  <div class="sheet-header"><h2>Выбери свою ставку</h2><button class="close-button" data-close="sourceOverlay">×</button></div>
- <div class="tabs"><button class="active" id="giftTab">Подарки</button><button id="balanceTab">Баланс VOR</button></div>
- <div id="giftSourcePanel"><p class="sheet-subtitle">Отметь подарки из своего инвентаря.</p><div class="catalog" id="sourceCatalog"></div><div class="info-line" style="margin:13px 0"><span>Стоимость выбранного:</span><b id="selectedSourceValue">0 VOR</b></div><button class="action-button" id="confirmGifts">Подтвердить выбор</button></div>
- <div id="balanceSourcePanel" style="display:none"><div class="amount-box"><label>Сумма ставки в VOR</label><input id="betAmount" type="number" min="1" step="1" placeholder="Например, 10"><button class="action-button" id="confirmBalance">Подтвердить сумму</button></div></div>
+ <div class="tabs"><button class="active" id="giftTab">Подарки</button><button id="balanceTab">Баланс TONNA</button></div>
+ <div id="giftSourcePanel"><p class="sheet-subtitle">Отметь подарки из своего инвентаря.</p><div class="catalog" id="sourceCatalog"></div><div class="info-line" style="margin:13px 0"><span>Стоимость выбранного:</span><b id="selectedSourceValue">0 TONNA</b></div><button class="action-button" id="confirmGifts">Подтвердить выбор</button></div>
+ <div id="balanceSourcePanel" style="display:none"><div class="amount-box"><label>Сумма ставки в TONNA</label><input id="betAmount" type="number" min="1" step="1" placeholder="Например, 10"><button class="action-button" id="confirmBalance">Подтвердить сумму</button></div></div>
 </div></div>
 
 <!-- Целевой подарок -->
@@ -295,22 +295,22 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="overlay" id="shopOverlay"><div class="sheet">
  <div class="sheet-header"><h2>Магазин подарков</h2><button class="close-button" data-close="shopOverlay">×</button></div>
  <p class="sheet-subtitle">Покупай подарки в инвентарь.</p>
- <div class="info-line" style="margin-bottom:13px"><span>Твой баланс</span><b><span id="shopBalance">100</span> VOR</b></div>
+ <div class="info-line" style="margin-bottom:13px"><span>Твой баланс</span><b><span id="shopBalance">100</span> TONNA</b></div>
  <div class="catalog" id="shopCatalog"></div>
 </div></div>
 
 <!-- Пополнение -->
 <div class="overlay" id="depositOverlay"><div class="sheet">
- <div class="sheet-header"><h2>Пополнение VOR</h2><button class="close-button" data-close="depositOverlay">×</button></div>
+ <div class="sheet-header"><h2>Пополнение TONNA</h2><button class="close-button" data-close="depositOverlay">×</button></div>
  <p class="sheet-subtitle">Введи промокод для пополнения баланса.</p>
  <div class="amount-box"><label>Промокод</label><input id="promoInput" type="text" placeholder="Введи промокод"><button class="action-button" id="redeemPromo">Активировать</button></div>
 </div></div>
 
 <!-- Вывод -->
 <div class="overlay" id="withdrawOverlay"><div class="sheet">
- <div class="sheet-header"><h2>Вывод VOR</h2><button class="close-button" data-close="withdrawOverlay">×</button></div>
+ <div class="sheet-header"><h2>Вывод TONNA</h2><button class="close-button" data-close="withdrawOverlay">×</button></div>
  <p class="sheet-subtitle">Укажи сумму, на которую хочешь оформить заявку.</p>
- <div class="amount-box"><label>Доступно: <b id="withdrawBalance">0 VOR</b></label><input id="withdrawAmount" type="number" min="1" step="1" placeholder="Сумма в VOR"><button class="action-button" id="sendWithdraw">Отправить заявку</button></div>
+ <div class="amount-box"><label>Доступно: <b id="withdrawBalance">0 TONNA</b></label><input id="withdrawAmount" type="number" min="1" step="1" placeholder="Сумма в TONNA"><button class="action-button" id="sendWithdraw">Отправить заявку</button></div>
  <p class="sheet-subtitle" style="margin-top:12px">После отправки заявка отобразится как принятая.</p>
 </div></div>
 
@@ -323,6 +323,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
  <button class="feature-button" id="spinCaseButton">Открыть кейс</button>
 </div></div>
 
+
+<div class="overlay" id="caseShopOverlay"><div class="sheet"><div class="sheet-header"><h2>15 кейсов Rub Down</h2><button class="close-button" data-close="caseShopOverlay">×</button></div><p class="sheet-subtitle">Покупай за TONNA и получай один случайный NFT из каталога. Чем дороже кейс, тем выше шанс на дорогой предмет — но гарантий нет.</p><div class="catalog" id="caseShopCatalog"></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -338,7 +340,7 @@ const LOCAL_STATE_KEY='vor_up_local_demo_v1';
 function getLocalState(){
  let state=loadJSON(LOCAL_STATE_KEY,null);
  if(!state){
-  state={balance:1000,inventory:[],wins:0,losses:0,best_win:0,last_daily:null,last_case:null};
+  state={balance:1000,inventory:[],wins:0,losses:0,best_win:0,last_daily:null,last_case:null,owned_cases:[]};
   localStorage.setItem(LOCAL_STATE_KEY,JSON.stringify(state));
  }
  return state;
@@ -381,7 +383,7 @@ async function apiRequest(path,options={}){
   if(state.balance<stake)throw new Error('INSUFFICIENT_BALANCE');
   state.balance-=stake;
   for(const id of giftIds)state.inventory.splice(state.inventory.indexOf(id),1);
-  const chance=Math.max(1,Math.min(90,Math.floor(total/target.price*85)));
+  const baseChance=Math.max(1,Math.min(90,Math.floor(total/target.price*85))); const chance=absurdMode?absurdChance:Math.max(1,Math.floor(baseChance/2));
   const won=Math.random()*100<chance;
   if(won){state.inventory.push(targetId);state.wins++;state.best_win=Math.max(state.best_win,target.price);}
   else state.losses++;
@@ -401,23 +403,113 @@ async function refreshServerState(){
 }
 
 const gifts=[
- {name:'Мишка',price:15,img:'./gift_bear.png',emoji:'🧸'},
- {name:'Роза',price:25,img:'./gift_rose.png',emoji:'🌹'},
- {name:'Подарок',price:25,img:'./gift_box.png',emoji:'🎁'},
- {name:'Сердце',price:15,img:'./gift_heart.png',emoji:'💝'},
- {name:'Торт',price:50,img:'./gift_cake.png',emoji:'🎂'},
- {name:'Букет',price:50,img:'./gift_bouquet.png',emoji:'💐'},
- {name:'Ракета',price:50,img:'./gift_rocket.png',emoji:'🚀'},
- {name:'Кубок',price:100,img:'./gift_trophy.png',emoji:'🏆'},
- {name:'Кольцо',price:100,img:'./gift_ring.png',emoji:'💍'},
- {name:'Алмаз',price:100,img:'./gift_diamond.png',emoji:'💎'},
- {name:'Шампанское',price:50,img:'./gift_champagne.png',emoji:'🥂'}
+ {name:"Plush Pepe",price:7500,emoji:"🐸"},
+ {name:"Heart Locket",price:1500,emoji:"💗"},
+ {name:"Resistance Dog",price:530,emoji:"🐶"},
+ {name:"Durov's Cap",price:437,emoji:"🧢"},
+ {name:"Heroic Helmet",price:186,emoji:"🪖"},
+ {name:"Vice Cream",price:5,emoji:"🍦"},
+ {name:"Lucky Locket",price:28,emoji:"🍀"},
+ {name:"Lol Pop",price:4,emoji:"🍭"},
+ {name:"Myth Masks",price:12000,emoji:"🎭"},
+ {name:"Intelligence Cups",price:8000,emoji:"🏆"},
+ {name:"Algorithm Cups",price:3000,emoji:"🧠"},
+ {name:"Durov's Glasses",price:165,emoji:"🕶️"},
+ {name:"Precious Peach",price:328,emoji:"🍑"},
+ {name:"Perfume Bottle",price:109,emoji:"🧴"},
+ {name:"Nail Bracelet",price:150,emoji:"📿"},
+ {name:"Mighty Arm",price:150,emoji:"💪"},
+ {name:"Scared Cat",price:2500,emoji:"🐈"},
+ {name:"Astral Shard",price:167,emoji:"✨"},
+ {name:"Mini Oscar",price:120,emoji:"🏆"},
+ {name:"Ion Gem",price:99,emoji:"💎"},
+ {name:"Artisan Brick",price:90,emoji:"🧱"},
+ {name:"Gem Signet",price:79,emoji:"💍"},
+ {name:"Magic Potion",price:75,emoji:"🧪"},
+ {name:"Swiss Watch",price:73,emoji:"⌚"},
+ {name:"Sharp Tongue",price:58,emoji:"👅"},
+ {name:"Bonded Ring",price:55,emoji:"💍"},
+ {name:"Vintage Cigar",price:53,emoji:"🚬"},
+ {name:"Voodoo Doll",price:49,emoji:"🪆"},
+ {name:"Diamond Ring",price:45,emoji:"💍"},
+ {name:"Signet Ring",price:45,emoji:"💍"},
+ {name:"Neko Helmet",price:47,emoji:"🐱"},
+ {name:"Genie Lamp",price:43,emoji:"🪔"},
+ {name:"Toy Bear",price:43,emoji:"🧸"},
+ {name:"Electric Skull",price:40,emoji:"💀"},
+ {name:"Loot Bag",price:160,emoji:"💰"},
+ {name:"Crystal Ball",price:38,emoji:"🔮"},
+ {name:"Gold Bar",price:120,emoji:"🪙"},
+ {name:"Rocket Ship",price:95,emoji:"🚀"},
+ {name:"Skeleton Key",price:60,emoji:"🗝️"},
+ {name:"Alien Egg",price:210,emoji:"🥚"},
+ {name:"Cyber Heart",price:180,emoji:"💟"},
+ {name:"Golden Gram",price:400,emoji:"🟡"},
+ {name:"Silver Coin",price:25,emoji:"🥈"},
+ {name:"Bronze Medal",price:15,emoji:"🥉"},
+ {name:"Star Fragment",price:35,emoji:"⭐"},
+ {name:"Moon Stone",price:50,emoji:"🌙"},
+ {name:"Sun Amulet",price:85,emoji:"☀️"},
+ {name:"Fire Totem",price:70,emoji:"🔥"},
+ {name:"Ice Crown",price:130,emoji:"👑"},
+ {name:"Thunder Hammer",price:145,emoji:"🔨"},
+ {name:"Shadow Cloak",price:110,emoji:"🧥"},
+ {name:"Light Saber",price:200,emoji:"⚔️"},
+ {name:"Plasma Core",price:90,emoji:"🔋"},
+ {name:"Nano Chip",price:65,emoji:"💾"},
+ {name:"Quantum Ring",price:230,emoji:"💍"},
+ {name:"Void Orb",price:300,emoji:"⚫"},
+ {name:"Time Hourglass",price:170,emoji:"⌛"},
+ {name:"Space Helmet",price:140,emoji:"🚀"},
+ {name:"Nebula Dust",price:55,emoji:"🌌"},
+ {name:"Comet Shard",price:80,emoji:"☄️"},
+ {name:"Meteorite",price:100,emoji:"🪨"},
+ {name:"Aurora Veil",price:115,emoji:"🌈"},
+ {name:"Eclipse Mask",price:190,emoji:"🎭"},
+ {name:"Solar Flare",price:160,emoji:"🌞"},
+ {name:"Lunar Crescent",price:75,emoji:"🌘"},
+ {name:"Saturn Ring",price:105,emoji:"🪐"},
+ {name:"Jupiter Stone",price:125,emoji:"🟠"},
+ {name:"Mars Rock",price:45,emoji:"🔴"},
+ {name:"Venus Gem",price:95,emoji:"🟣"},
+ {name:"Mercury Chip",price:30,emoji:"⚙️"},
+ {name:"Pluto Token",price:20,emoji:"🔹"},
+ {name:"Neptune Pearl",price:135,emoji:"🦪"},
+ {name:"Uranus Ice",price:65,emoji:"🧊"},
+ {name:"Orion Belt",price:155,emoji:"✨"},
+ {name:"Andromeda Core",price:250,emoji:"🌌"},
+ {name:"Milky Way Dust",price:85,emoji:"🌠"},
+ {name:"Black Hole",price:500,emoji:"🕳️"},
+ {name:"White Dwarf",price:220,emoji:"⚪"},
+ {name:"Red Giant",price:180,emoji:"🔴"},
+ {name:"Blue Supergiant",price:320,emoji:"🔵"},
+ {name:"Pulsar Beam",price:140,emoji:"📡"},
+ {name:"Quasar Jet",price:280,emoji:"💫"},
+ {name:"Neutron Star",price:260,emoji:"🌟"},
+ {name:"Dark Matter",price:450,emoji:"⚫"},
+ {name:"Antimatter",price:380,emoji:"☢️"},
+ {name:"Higgs Boson",price:600,emoji:"⚛️"},
+ {name:"Photon Spark",price:40,emoji:"✨"},
+ {name:"Graviton Wave",price:210,emoji:"〰️"},
+ {name:"Gluon Glue",price:35,emoji:"🧲"},
+ {name:"Tachyon Pulse",price:175,emoji:"⚡"},
+ {name:"Wormhole Ring",price:340,emoji:"🌀"},
+ {name:"Warp Drive",price:290,emoji:"🚀"},
+ {name:"Hyper Cube",price:195,emoji:"🧊"},
+ {name:"Tesseract",price:225,emoji:"🔷"},
+ {name:"Fractal Gem",price:150,emoji:"🔶"},
+ {name:"Prism Shard",price:70,emoji:"🔺"},
+ {name:"Rainbow Crystal",price:130,emoji:"🌈"},
+ {name:"Obsidian Stone",price:55,emoji:"⬛"},
+ {name:"Platinum Coin",price:310,emoji:"⚪"},
+ {name:"Diamond Crown",price:850,emoji:"👑"}
 ];
+const paidCases=[{name:"Карманный хаос",price:50},{name:"Кейс на сдачу",price:100},{name:"Кейс «Почти богач»",price:150},{name:"Кейс «Кот одобрил»",price:250},{name:"Космический мусор",price:400},{name:"Кейс «Не спрашивай»",price:600},{name:"Золотая истерика",price:850},{name:"Кейс удачи наоборот",price:1200},{name:"Супер-пупер кейс",price:1800},{name:"Кейс «Где мои TONNA?»",price:2500},{name:"Парадоксальный кейс",price:3500},{name:"Кейс с сюрпризом",price:5000},{name:"Легендарный рандом",price:6500},{name:"Кейс «Мама не узнает»",price:8000},{name:"Абсолютный Rub Down",price:10000}];
 const casePrizes=[
- {type:'money',value:1,label:'1 VOR',weight:55},
- {type:'money',value:5,label:'5 VOR',weight:20},
- {type:'money',value:7,label:'7 VOR',weight:10},
- {type:'money',value:10,label:'10 VOR',weight:7},
+ {type:'money',value:1,label:'1 TONNA',weight:55},
+ {type:'money',value:5,label:'5 TONNA',weight:20},
+ {type:'money',value:7,label:'7 TONNA',weight:10},
+ {type:'money',value:10,label:'10 TONNA',weight:7},
  {type:'gift',gift:0,label:'Мишка',weight:4},
  {type:'gift',gift:3,label:'Сердце',weight:2},
  {type:'gift',gift:2,label:'Подарок',weight:1.5},
@@ -432,7 +524,7 @@ let bestGiftName='Пока нет побед';
 let lastDaily=0,lastCase=0;
 let refCount=loadNum('vor_ref_count',0);
 let sourceMode=null,selectedGiftIds=[],selectedBet=0,targetId=null;
-let speed='slow',busy=false,soundOn=true,needleRotation=0,caseBusy=false;
+let speed='slow',busy=false,soundOn=true,needleRotation=0,caseBusy=false,absurdMode=false,absurdChance=37;
 
 function save(){renderAll();}
 function toast(message){
@@ -444,45 +536,48 @@ function closeOverlay(id){$(id).classList.remove('show')}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeOverlay(b.dataset.close));
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeOverlay(o.id)}));
 
-function imageHTML(g){return `<img src="${g.img}" alt="${g.name}" loading="lazy">`}
+function imageHTML(g){return g.img?`<img src="${g.img}" alt="${g.name}" loading="lazy">`:`<span class="image-fallback">${g.emoji||'🎁'}</span>`}
 document.addEventListener('error',e=>{
  const img=e.target;if(!img||img.tagName!=='IMG'||!img.closest('.catalog,.inventory,.selection-card,.case-stage'))return;
  const fallback=document.createElement('span');fallback.className='image-fallback';
  fallback.textContent=gifts.find(g=>g.name===img.alt)?.emoji||'🎁';img.replaceWith(fallback);
 },true);
 
-function renderInventory(){
+
+function renderPaidCases(){const root=$('caseShopCatalog');root.innerHTML=paidCases.map((c,i)=>`<div class="catalog-card"><div class="image-fallback">🎁</div><b>${c.name}</b><small>${money(c.price)} TONNA</small><button data-paid-case="${i}" ${balance<c.price?'disabled':''}>Открыть</button></div>`).join('');root.querySelectorAll('[data-paid-case]').forEach(b=>b.onclick=()=>buyAndOpenCase(Number(b.dataset.paidCase)));}
+async function buyAndOpenCase(index){const c=paidCases[index];if(!c||balance<c.price){toast('Не хватает TONNA');return;}const state=getLocalState();state.balance-=c.price;const affordable=gifts.map((g,id)=>({g,id})).filter(x=>x.g.price<=Math.max(c.price,50));const pool=affordable.length?affordable:gifts.map((g,id)=>({g,id}));const weights=pool.map(x=>({id:x.id,w:1/Math.max(1,x.g.price)}));let roll=Math.random()*weights.reduce((a,x)=>a+x.w,0),picked=weights[0].id;for(const x of weights){roll-=x.w;if(roll<=0){picked=x.id;break;}}state.inventory.push(picked);putLocalState(state);await refreshServerState();renderPaidCases();closeOverlay('caseShopOverlay');toast('Кейс открыт! Выпало: '+gifts[picked].name+' ('+gifts[picked].price+' TONNA)');fireworksBurst();}
+\nfunction renderInventory(){
  const root=$('inventory');
  if(!inventory.length){root.innerHTML='<div class="empty-inventory">Инвентарь пока пуст. Загляни в магазин.</div>';return}
- root.innerHTML=inventory.map((id,i)=>{const g=gifts[id];return `<div class="inventory-card">${imageHTML(g)}<b>${g.name}</b><small>${g.price} VOR</small><button data-sell="${i}">Продать ${Math.floor(g.price*.7)}</button></div>`}).join('');
+ root.innerHTML=inventory.map((id,i)=>{const g=gifts[id];return `<div class="inventory-card">${imageHTML(g)}<b>${g.name}</b><small>${g.price} TONNA</small><button data-sell="${i}">Продать ${Math.floor(g.price*.7)}</button></div>`}).join('');
  root.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellGift(Number(b.dataset.sell)));
 }
 function renderShop(){
  $('shopBalance').textContent=money(balance);
- $('shopCatalog').innerHTML=gifts.map((g,id)=>`<div class="catalog-card">${imageHTML(g)}<b>${g.name}</b><small>${g.price} VOR</small><button data-buy="${id}" ${balance<g.price?'disabled':''}>Купить</button></div>`).join('');
+ $('shopCatalog').innerHTML=gifts.map((g,id)=>`<div class="catalog-card">${imageHTML(g)}<b>${g.name}</b><small>${g.price} TONNA</small><button data-buy="${id}" ${balance<g.price?'disabled':''}>Купить</button></div>`).join('');
  $('shopCatalog').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyGift(Number(b.dataset.buy)));
 }
 function renderSourceCatalog(){
  const root=$('sourceCatalog');
- if(!inventory.length){root.innerHTML='<p class="sheet-subtitle">В инвентаре пока нет подарков.</p>';$('selectedSourceValue').textContent='0 VOR';return}
- root.innerHTML=inventory.map((id,i)=>{const g=gifts[id],sel=selectedGiftIds.includes(i);return `<div class="catalog-card" style="${sel?'border-color:#ffd34e;background:#35334c':''}">${imageHTML(g)}<b>${g.name}</b><small>${g.price} VOR</small><button data-source="${i}">${sel?'Выбрано ✓':'Выбрать'}</button></div>`}).join('');
+ if(!inventory.length){root.innerHTML='<p class="sheet-subtitle">В инвентаре пока нет подарков.</p>';$('selectedSourceValue').textContent='0 TONNA';return}
+ root.innerHTML=inventory.map((id,i)=>{const g=gifts[id],sel=selectedGiftIds.includes(i);return `<div class="catalog-card" style="${sel?'border-color:#ffd34e;background:#35334c':''}">${imageHTML(g)}<b>${g.name}</b><small>${g.price} TONNA</small><button data-source="${i}">${sel?'Выбрано ✓':'Выбрать'}</button></div>`}).join('');
  root.querySelectorAll('[data-source]').forEach(b=>b.onclick=()=>{
   const i=Number(b.dataset.source);
   selectedGiftIds=selectedGiftIds.includes(i)?selectedGiftIds.filter(x=>x!==i):[...selectedGiftIds,i];
   renderSourceCatalog();
  });
- $('selectedSourceValue').textContent=money(selectedGiftIds.reduce((s,i)=>s+(gifts[inventory[i]]?.price||0),0))+' VOR';
+ $('selectedSourceValue').textContent=money(selectedGiftIds.reduce((s,i)=>s+(gifts[inventory[i]]?.price||0),0))+' TONNA';
 }
 function renderTargetCatalog(){
- $('targetCatalog').innerHTML=gifts.map((g,id)=>`<div class="catalog-card">${imageHTML(g)}<b>${g.name}</b><small>${g.price} VOR</small><button data-target="${id}">Выбрать</button></div>`).join('');
+ $('targetCatalog').innerHTML=gifts.map((g,id)=>`<div class="catalog-card">${imageHTML(g)}<b>${g.name}</b><small>${g.price} TONNA</small><button data-target="${id}">Выбрать</button></div>`).join('');
  $('targetCatalog').querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{
   targetId=Number(b.dataset.target);closeOverlay('targetOverlay');
   $('message').textContent='Цель выбрана: '+gifts[targetId].name;$('message').className='game-message';updateMain();
  });
 }
 async function buyGift(id){
- const g=gifts[id];if(!serverReady){toast('Сервер ещё подключается');return}
- if(balance<g.price){toast('Недостаточно VOR');return}
+ const g=gifts[id];if(!serverReady){toast('Загрузка локального режима…');return}
+ if(balance<g.price){toast('Недостаточно TONNA');return}
  try{await apiRequest('/api/action',{method:'POST',body:JSON.stringify({action:'buy',gift_id:id})});await refreshServerState();renderSourceCatalog();toast('Куплено: '+g.name)}
  catch(e){toast(e.message)}
 }
@@ -499,17 +594,17 @@ function sourceValue(){
 }
 function chanceValue(){
  const value=sourceValue();if(!value||targetId===null)return 0;
- return Math.max(1,Math.min(90,Math.floor(value/gifts[targetId].price*85)));
+ const base=Math.max(1,Math.min(90,Math.floor(value/gifts[targetId].price*85)));return absurdMode?absurdChance:Math.max(1,Math.floor(base/2));
 }
 function updateMain(){
  const value=sourceValue(),chance=chanceValue(),target=targetId===null?null:gifts[targetId];
  if(sourceMode==='gifts'&&selectedGiftIds.length){
   const first=gifts[inventory[selectedGiftIds[0]]];
-  $('sourceButton').innerHTML=`${imageHTML(first)}<strong>${selectedGiftIds.length} ПОДАРКОВ</strong><small>${money(value)} VOR</small><span class="card-hint">Твоя ставка · изменить</span>`;
+  $('sourceButton').innerHTML=`${imageHTML(first)}<strong>${selectedGiftIds.length} ПОДАРКОВ</strong><small>${money(value)} TONNA</small><span class="card-hint">Твоя ставка · изменить</span>`;
  }else if(sourceMode==='balance'&&selectedBet>0){
-  $('sourceButton').innerHTML=`<div class="card-icon">✦</div><strong>${money(selectedBet)} VOR</strong><span class="card-hint">Ставка балансом</span>`;
+  $('sourceButton').innerHTML=`<div class="card-icon">✦</div><strong>${money(selectedBet)} TONNA</strong><span class="card-hint">Ставка балансом</span>`;
  }else $('sourceButton').innerHTML='<div class="card-icon">⌄</div><strong>Выберите подарки и/или баланс</strong><span class="card-hint">Ваша ставка</span>';
- if(target)$('targetButton').innerHTML=`${imageHTML(target)}<strong>${target.name}</strong><small>${target.price} VOR</small><span class="card-hint">Желаемый подарок · изменить</span>`;
+ if(target)$('targetButton').innerHTML=`${imageHTML(target)}<strong>${target.name}</strong><small>${target.price} TONNA</small><span class="card-hint">Желаемый подарок · изменить</span>`;
  else $('targetButton').innerHTML='<div class="card-icon">⌃</div><strong>Выберите подарок для апгрейда</strong><span class="card-hint">Желаемый подарок</span>';
  $('chanceNumber').textContent=chance+'%';$('chanceCaption').textContent=chance?'ШАНС ПОБЕДЫ':'выберите подарки';
  $('wheelArc').style.setProperty('--chance-angle',(chance*3.6)+'deg');
@@ -520,15 +615,15 @@ function renderStats(){
  const total=wins+losses;
  $('wins').textContent=wins;$('losses').textContent=losses;$('totalGames').textContent=total;
  $('winRate').textContent=total?Math.round(wins/total*100)+'%':'0%';
- $('bestWin').textContent=money(bestWin)+' VOR';$('bestGiftName').textContent=bestGiftName;
+ $('bestWin').textContent=money(bestWin)+' TONNA';$('bestGiftName').textContent=bestGiftName;
  $('profileDaily').textContent=lastDaily?'Получен':'Не получен';
  $('profileCase').textContent=lastCase?'Открыт':'Не открыт';
 }
 function renderAll(){
  $('topBalance').textContent=money(balance);$('bottomBalance').textContent=money(balance);
  $('giftCount').textContent=inventory.length;$('shopBalance').textContent=money(balance);
- $('withdrawBalance').textContent=money(balance)+' VOR';
- renderInventory();renderShop();updateMain();renderStats();renderBonusTimers();
+ $('withdrawBalance').textContent=money(balance)+' TONNA';
+ renderInventory();renderShop();renderPaidCases();updateMain();renderStats();renderBonusTimers();
 }
 
 /* Выбор ставки и цели */
@@ -548,12 +643,13 @@ $('confirmGifts').onclick=()=>{
 $('confirmBalance').onclick=()=>{
  const amount=Math.floor(Number($('betAmount').value));
  if(!Number.isFinite(amount)||amount<1){toast('Введи сумму больше нуля');return}
- if(amount>balance){toast('Недостаточно VOR');return}
+ if(amount>balance){toast('Недостаточно TONNA');return}
  sourceMode='balance';selectedBet=amount;selectedGiftIds=[];closeOverlay('sourceOverlay');updateMain();
 };
 $('shopButton').onclick=()=>openOverlay('shopOverlay');
+$('gameCases').onclick=()=>{renderPaidCases();openOverlay('caseShopOverlay')};
 $('depositBtn').onclick=()=>openOverlay('depositOverlay');
-$('withdrawBtn').onclick=()=>{$('withdrawAmount').value='';$('withdrawBalance').textContent=money(balance)+' VOR';openOverlay('withdrawOverlay')};
+$('withdrawBtn').onclick=()=>{$('withdrawAmount').value='';$('withdrawBalance').textContent=money(balance)+' TONNA';openOverlay('withdrawOverlay')};
 $('redeemPromo').onclick=async()=>{
  const code=$('promoInput').value.trim();
  if(!code){toast('Введи промокод');return}
@@ -563,7 +659,7 @@ $('redeemPromo').onclick=async()=>{
   const response=await apiRequest('/api/action',{method:'POST',body:JSON.stringify({action:'promo',code})});
   const reward=Number(response.result?.reward||0);
   $('promoInput').value='';await refreshServerState();closeOverlay('depositOverlay');
-  toast('Промокод активирован: +'+reward+' VOR');
+  toast('Промокод активирован: +'+reward+' TONNA');
  }catch(error){toast(error.message)}
  finally{$('redeemPromo').disabled=false}
 };
@@ -576,6 +672,7 @@ $('sendWithdraw').onclick=()=>{
 
 /* Скорость */
 function setSpeed(v){if(busy)return;speed=v;$('slowButton').classList.toggle('active',v==='slow');$('fastButton').classList.toggle('active',v==='fast')}
+$('absurdButton').onclick=()=>{if(busy)return;absurdMode=!absurdMode;absurdChance=1+Math.floor(Math.random()*99);$('absurdButton').classList.toggle('active',absurdMode);$('chanceCaption').textContent=absurdMode?'🤡 АБСУРДНЫЙ ШАНС':'ШАНС ПОБЕДЫ';updateMain();toast(absurdMode?'Абсурд включён: шанс выбрал кот 🐈':'Обычный режим: шанс честно занижен вдвое')};
 $('slowButton').onclick=()=>setSpeed('slow');$('fastButton').onclick=()=>setSpeed('fast');
 $('speedShortcut').onclick=()=>setSpeed(speed==='slow'?'fast':'slow');
 $('giftShortcut').onclick=()=>$('sourceButton').click();
@@ -587,7 +684,7 @@ async function runUpgrade(){
  const value=sourceValue();
  if(!value||targetId===null){toast('Выбери ставку и подарок');return}
  if(!serverReady){toast('Сервер ещё подключается');return}
- if(sourceMode==='balance'&&selectedBet>balance){toast('Недостаточно VOR');return}
+ if(sourceMode==='balance'&&selectedBet>balance){toast('Недостаточно TONNA');return}
  if(sourceMode==='gifts'&&!selectedGiftIds.length){toast('Выбери исходные подарки');return}
  const target=gifts[targetId],stakeGiftIds=sourceMode==='gifts'?selectedGiftIds.map(i=>inventory[i]):[];
  let result;
@@ -596,7 +693,7 @@ async function runUpgrade(){
   result=response.result;
  }catch(error){toast(error.message);return}
  const success=!!result.won,chance=Number(result.chance)||1;
- const targetAngle=success?Math.random()*chance*3.6:chance*3.6+Math.random()*(360-chance*3.6);
+ const targetAngle=success?Math.random()*chance*3.6:(Math.random()<.82?chance*3.6+Math.random()*2.2:chance*3.6+Math.random()*(360-chance*3.6));
  const current=((needleRotation%360)+360)%360,currentPointer=(180+current)%360;
  const delta=(targetAngle-currentPointer+360)%360,turns=speed==='slow'?7:4;
  needleRotation+=turns*360+delta;busy=true;$('upgradeButton').disabled=true;
@@ -606,7 +703,7 @@ async function runUpgrade(){
  $('needle').style.transform=`rotate(${needleRotation}deg)`;
  setTimeout(async()=>{
   if(success){$('wheelWrap').classList.add('win');$('message').className='game-message win';$('message').textContent='ПОБЕДА! Ты получил: '+target.name;winSound();fireworksBurst();if(navigator.vibrate)navigator.vibrate([60,50,100,50,160]);}
-  else{$('wheelWrap').classList.add('lose');$('message').className='game-message lose';$('message').textContent='НЕУДАЧА. Ставка потеряна.';loseSound();if(navigator.vibrate)navigator.vibrate([180,70,180]);}
+  else{$('wheelWrap').classList.add('lose');$('message').className='game-message lose';$('message').textContent=(Math.random()<.82?'УУУ… МИМО НА ВОЛОСОК! 😭 ':'НЕУДАЧА. ')+'Ставка потеряна.';loseSound();if(navigator.vibrate)navigator.vibrate([180,70,180]);}
   await refreshServerState().catch(error=>toast('Не удалось обновить профиль: '+error.message));
   sourceMode=null;selectedGiftIds=[];selectedBet=0;targetId=null;busy=false;$('upgradeButton').disabled=false;
   $('needle').style.transition='none';needleRotation=((needleRotation%360)+360)%360;$('needle').style.transform=`rotate(${needleRotation}deg)`;
@@ -686,7 +783,7 @@ async function claimDaily(){
  try{
   const response=await apiRequest('/api/action',{method:'POST',body:JSON.stringify({action:'daily'})});
   const reward=Number(response.result?.reward||0);await refreshServerState();
-  $('dailyPreview').textContent='+'+reward+' VOR';toast('Тебе выпало '+reward+' VOR!');
+  $('dailyPreview').textContent='+'+reward+' TONNA';toast('Тебе выпало '+reward+' TONNA!');
   if(navigator.vibrate)navigator.vibrate([50,40,80]);
  }catch(error){toast(error.message)}
 }
@@ -745,7 +842,7 @@ function winSound(){tone(523,.18);setTimeout(()=>tone(659,.18),130);setTimeout((
 function loseSound(){tone(220,.25,'triangle');setTimeout(()=>tone(165,.4,'triangle'),180)}
 $('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').classList.toggle('active',soundOn);toast(soundOn?'Звук включён':'Звук выключен')};
 $('infoBtn').onclick=()=>toast('Выбери ставку слева и подарок справа. Шанс зависит от стоимости.');
-$('settingsBtn').onclick=()=>toast('Настройки VOR UP');
+$('settingsBtn').onclick=()=>toast('Настройки TONNA UP');
 $('securityBtn').onclick=()=>toast('Защита аккаунта');
 /* Снег и салют */
 const snow=$('snow'),snowCtx=snow.getContext('2d');let flakes=[];
@@ -779,7 +876,7 @@ setInterval(renderBonusTimers,1000);
 resizeSnow();resizeFireworks();snowLoop();fireworksLoop();
 renderReferral();renderAll();renderBonusTimers();
 showPage('gamesPage');
-refreshServerState().catch(e=>{serverReady=false;toast('Ошибка сервера: '+(e?.message||'неизвестная ошибка'))});
+refreshServerState().catch(e=>{serverReady=false;toast('Ошибка локального режима: '+(e?.message||'неизвестная ошибка'))});
 
 /* Если пользователь открыл бота по реферальному параметру, сохраняем
    приглашение на устройстве. Серверное подтверждение награды подключается отдельно. */
