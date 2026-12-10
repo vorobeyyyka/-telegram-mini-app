@@ -64,6 +64,11 @@ button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}button
 .case-stage{height:140px;overflow:hidden;position:relative;border-radius:14px;background:#0a100d;border:1px solid #405344;margin:15px 0}.case-stage:before{content:"";position:absolute;z-index:2;top:0;bottom:0;left:50%;width:2px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
 .case-track{height:100%;display:flex;align-items:center;gap:8px;position:absolute;left:0;top:0;will-change:transform}.case-item{flex:0 0 105px;height:105px;border:1px solid #405344;border-radius:12px;background:linear-gradient(145deg,#233127,#151e18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.case-item img{width:55px;height:55px;object-fit:contain}.case-item b{font-size:10px}.case-item.money-prize{color:var(--gold);font-size:24px;font-weight:950}.case-result{text-align:center;min-height:25px;color:var(--gold);font-weight:950;font-size:13px}
 @media(min-width:500px){.selection-card{min-height:170px}.catalog-card img{height:100px}}@media(max-width:370px){.app{padding-left:12px;padding-right:12px}.logo{font-size:22px}.balance-pill{padding:9px 8px}.deposit-btn,.withdraw-top{padding:10px 8px;font-size:10px}.selection-card{min-height:138px}.speed-btn{padding:9px 12px}}
+
+ /* Tennis arcade */
+ .tennis-card{padding:14px;border:1px solid #34463a;border-radius:20px;background:linear-gradient(155deg,#17231c,#0d1411)}
+ .tennis-hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#aab9ad;font-size:11px;font-weight:800}.tennis-score{font-size:24px;color:var(--gold);letter-spacing:1px}.tennis-court{display:block;width:100%;height:auto;aspect-ratio:3/4;border:1px solid #5b7950;border-radius:14px;background:#10251c;touch-action:none;box-shadow:inset 0 0 25px #0008}
+ .tennis-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.tennis-controls button{border:1px solid #526744;border-radius:12px;padding:13px 8px;background:#1a2a20;color:#eaf5e9;font-size:12px;font-weight:900}.tennis-controls button.primary{background:var(--gold);color:#10170b;border-color:var(--gold)}.tennis-note{text-align:center;color:#91a297;font-size:10px;line-height:1.5;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -127,7 +132,7 @@ button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}button
   <div class="game-grid">
    <button class="game-tile" id="gameUpgrade"><span class="tile-icon">🎯</span><b>Апгрейд</b><small>Играть сейчас</small></button>
    <button class="game-tile" id="gameCases"><span class="tile-icon">🎁</span><b>Кейсы</b><small>15 кейсов · 50–10 000 TONNA</small></button>
-   <div class="game-tile disabled"><span class="tile-icon">🚀</span><b>Ракетка</b><small>В разработке</small></div>
+   <button class="game-tile" id="gameTennis"><span class="tile-icon">🎾</span><b>Ракетка</b><small>Играть в теннис</small></button>
    <div class="game-tile disabled"><span class="tile-icon">🃏</span><b>Блэкджек</b><small>В разработке</small></div>
   </div>
  </div>
@@ -243,6 +248,13 @@ button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}button
 <div class="overlay" id="caseShopOverlay"><div class="sheet"><div class="sheet-header"><h2>15 кейсов Rub Down</h2><button class="close-button" data-close="caseShopOverlay">×</button></div><p class="sheet-subtitle">Открытие сопровождается прокруткой. Ниже доступны фактические вероятности выпадения.</p><div class="catalog" id="caseShopCatalog"></div></div></div>
 <div class="overlay" id="caseOddsOverlay"><div class="sheet"><div class="sheet-header"><h2 id="caseOddsTitle">Шансы выпадения</h2><button class="close-button" data-close="caseOddsOverlay">×</button></div><p class="sheet-subtitle">Фактические вероятности для выбранного кейса. Сумма вероятностей — 100%.</p><div id="caseOddsList"></div></div></div>
 <div class="overlay" id="bigWinOverlay"><div class="sheet"><div class="sheet-header"><h2>Крупный выигрыш! 🎉</h2><button class="close-button" data-close="bigWinOverlay">×</button></div><p class="sheet-subtitle">Поздравляем! Поделись Rub Down с 25 друзьями — отправь им приглашение в Telegram.</p><button class="feature-button" id="inviteBigWinButton">Пригласить 25 друзей</button><button class="feature-button secondary" style="margin-top:10px" data-close="bigWinOverlay">Продолжить</button></div></div>
+
+<div class="overlay" id="tennisOverlay"><div class="sheet">
+ <div class="sheet-header"><h2>🎾 Ракетка · Теннис</h2><button class="close-button" data-close="tennisOverlay">×</button></div>
+ <p class="sheet-subtitle">Играй против компьютера. Перемещай ракетку пальцем по корту и отбивай мяч. Матч до 5 очков.</p>
+ <div class="tennis-card"><div class="tennis-hud"><span>ТЫ</span><span class="tennis-score" id="tennisScore">0 : 0</span><span>БОТ</span></div><canvas id="tennisCourt" class="tennis-court" width="600" height="800" aria-label="Поле для игры в теннис"></canvas>
+ <div class="tennis-controls"><button class="primary" id="tennisStart">Начать матч</button><button id="tennisPause">Пауза</button></div><p class="tennis-note" id="tennisMessage">Нажми «Начать матч». Двигай пальцем по корту, чтобы управлять ракеткой.</p></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -612,6 +624,20 @@ $('confirmBalance').onclick=()=>{
 };
 $('shopButton').onclick=()=>openOverlay('shopOverlay');
 $('gameCases').onclick=()=>{renderPaidCases();openOverlay('caseShopOverlay')};
+
+/* Аркадный теннис: мини-игра без ставок и списания баланса */
+const tennis={running:false,paused:false,raf:0,player:300,bot:300,ball:{x:300,y:400,vx:3,vy:5},you:0,them:0,last:0,serve:0};
+const tennisCanvas=$('tennisCourt'),tennisCtx=tennisCanvas.getContext('2d');
+function tennisDraw(){const c=tennisCtx,w=600,h=800;c.clearRect(0,0,w,h);c.fillStyle='#123323';c.fillRect(0,0,w,h);c.strokeStyle='#c8e5c4';c.lineWidth=4;c.strokeRect(28,24,w-56,h-48);c.beginPath();c.moveTo(28,h/2);c.lineTo(w-28,h/2);c.moveTo(w*.2,24);c.lineTo(w*.2,h-24);c.moveTo(w*.8,24);c.lineTo(w*.8,h-24);c.moveTo(w*.2,h*.25);c.lineTo(w*.8,h*.25);c.moveTo(w*.2,h*.75);c.lineTo(w*.8,h*.75);c.stroke();c.setLineDash([9,9]);c.beginPath();c.moveTo(28,h/2);c.lineTo(w-28,h/2);c.stroke();c.setLineDash([]);c.fillStyle='#d5ff78';c.shadowColor='#d5ff78';c.shadowBlur=14;c.beginPath();c.arc(tennis.ball.x,tennis.ball.y,10,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle='#e6f4e5';c.fillRect(tennis.bot-55,48,110,15);c.fillStyle='#caff68';c.fillRect(tennis.player-60,h-64,120,17);c.font='bold 22px Arial';c.fillStyle='#ffffffaa';c.textAlign='center';c.fillText('BOT',w/2,30);c.fillText('YOU',w/2,h-20)}
+function tennisScore(){$('tennisScore').textContent=tennis.you+' : '+tennis.them}
+function tennisPoint(who){if(who==='you')tennis.you++;else tennis.them++;tennisScore();if(tennis.you>=5||tennis.them>=5){tennis.running=false;cancelAnimationFrame(tennis.raf);$('tennisMessage').textContent=tennis.you>tennis.them?'Ты выиграл матч! 🏆 Нажми «Играть снова».':'Бот выиграл. Реванш? Нажми «Играть снова».';$('tennisStart').textContent='Играть снова';return} $('tennisMessage').textContent=who==='you'?'Очко твоё!':'Очко бота. Не сдавайся!';tennis.serve=38;tennis.ball={x:300,y:400,vx:(Math.random()-.5)*5,vy:who==='you'?-5:5}}
+function tennisFrame(t){if(!tennis.running||tennis.paused)return;const dt=Math.min(2,(t-tennis.last)/16.67||1);tennis.last=t;const b=tennis.ball,w=600,h=800;const target=b.x+(b.vy<0?b.vx*16:0),d=target-tennis.bot;tennis.bot+=Math.max(-4.2,Math.min(4.2,d))*dt;tennis.bot=Math.max(95,Math.min(505,tennis.bot));if(tennis.serve>0)tennis.serve-=dt;else{b.x+=b.vx*dt;b.y+=b.vy*dt}if(b.x<40||b.x>w-40){b.x=Math.max(40,Math.min(w-40,b.x));b.vx*=-1}if(b.vy<0&&b.y<75&&b.y>50&&Math.abs(b.x-tennis.bot)<68){b.y=76;b.vy=Math.abs(b.vy)*1.03;b.vx+=(b.x-tennis.bot)*.035}if(b.vy>0&&b.y>h-80&&b.y<h-48&&Math.abs(b.x-tennis.player)<72){b.y=h-81;b.vy=-Math.abs(b.vy)*1.04;b.vx+=(b.x-tennis.player)*.045;b.vx=Math.max(-7,Math.min(7,b.vx))}if(b.y<24)tennisPoint('you');else if(b.y>h-24)tennisPoint('bot');tennisDraw();if(tennis.running)tennis.raf=requestAnimationFrame(tennisFrame)}
+function tennisStart(){cancelAnimationFrame(tennis.raf);tennis.you=0;tennis.them=0;tennis.player=300;tennis.bot=300;tennis.ball={x:300,y:400,vx:2.5,vy:5};tennis.running=true;tennis.paused=false;tennis.last=performance.now();tennis.serve=0;tennisScore();$('tennisPause').textContent='Пауза';$('tennisStart').textContent='Матч идёт';$('tennisMessage').textContent='Проведи пальцем по корту, чтобы двигать ракетку.';tennisDraw();tennis.raf=requestAnimationFrame(tennisFrame)}
+function tennisMove(e){const r=tennisCanvas.getBoundingClientRect();tennis.player=Math.max(95,Math.min(505,(e.clientX-r.left)/r.width*600));if(!tennis.running)tennisDraw()}
+tennisCanvas.addEventListener('pointerdown',e=>{e.preventDefault();tennisCanvas.setPointerCapture?.(e.pointerId);tennisMove(e)});tennisCanvas.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'){e.preventDefault();tennisMove(e)}});
+$('tennisStart').onclick=()=>{if(!tennis.running)tennisStart()};$('tennisPause').onclick=()=>{if(!tennis.running)return;tennis.paused=!tennis.paused;$('tennisPause').textContent=tennis.paused?'Продолжить':'Пауза';if(tennis.paused)cancelAnimationFrame(tennis.raf);else{tennis.last=performance.now();tennis.raf=requestAnimationFrame(tennisFrame)}};
+$('gameTennis').onclick=()=>{openOverlay('tennisOverlay');tennisDraw()};document.querySelector('[data-close="tennisOverlay"]').addEventListener('click',()=>{tennis.running=false;cancelAnimationFrame(tennis.raf)});
+
 $('depositBtn').onclick=()=>openOverlay('depositOverlay');
 $('withdrawBtn').onclick=()=>{$('withdrawAmount').value='';$('withdrawBalance').textContent=money(balance)+' TONNA';openOverlay('withdrawOverlay')};
 $('redeemPromo').onclick=async()=>{
