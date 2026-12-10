@@ -333,11 +333,62 @@ const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('ru-RU');
 const DAY=24*60*60*1000;
 let serverReady=false;
+// ЛОКАЛЬНЫЙ ДЕМО-РЕЖИМ: приложение не обращается к Supabase/API.
+const LOCAL_STATE_KEY='vor_up_local_demo_v1';
+function getLocalState(){
+ let state=loadJSON(LOCAL_STATE_KEY,null);
+ if(!state){
+  state={balance:1000,inventory:[],wins:0,losses:0,best_win:0,last_daily:null,last_case:null};
+  localStorage.setItem(LOCAL_STATE_KEY,JSON.stringify(state));
+ }
+ return state;
+}
+function putLocalState(state){localStorage.setItem(LOCAL_STATE_KEY,JSON.stringify(state));}
 async function apiRequest(path,options={}){
- const response=await fetch(path,{...options,headers:{'Content-Type':'application/json','x-telegram-init-data':tg?.initData||'',...(options.headers||{})}});
- const data=await response.json().catch(()=>({error:'Некорректный ответ сервера'}));
- if(!response.ok)throw new Error(data.error||'Ошибка сервера');
- return data;
+ const state=getLocalState();
+ if(path==='/api/me'){
+  return {player:{balance:state.balance,wins:state.wins,losses:state.losses,best_win:state.best_win},
+   inventory:state.inventory,last_daily:state.last_daily,last_case:state.last_case};
+ }
+ if(path!=='/api/action'||options.method!=='POST')throw new Error('Неизвестная локальная операция');
+ const body=JSON.parse(options.body||'{}');
+ let result={};
+ if(body.action==='buy'){
+  const id=Number(body.gift_id),g=gifts[id];if(!g)throw new Error('INVALID_GIFT');
+  if(state.balance<g.price)throw new Error('INSUFFICIENT_BALANCE');
+  state.balance-=g.price;state.inventory.push(id);result={balance:state.balance};
+ }else if(body.action==='sell'){
+  const id=Number(body.gift_id),i=state.inventory.indexOf(id);if(i<0)throw new Error('GIFT_NOT_OWNED');
+  state.inventory.splice(i,1);const reward=Math.floor(gifts[id].price*.7);state.balance+=reward;result={balance:state.balance,reward};
+ }else if(body.action==='daily'){
+  const today=new Date().toISOString().slice(0,10);if(state.last_daily===today)throw new Error('DAILY_ALREADY_CLAIMED');
+  const reward=Math.random()<.003?50:Math.floor(Math.random()*10)+1;
+  state.balance+=reward;state.last_daily=today;result={reward,balance:state.balance};
+ }else if(body.action==='case'){
+  if(state.last_case&&Date.now()-new Date(state.last_case).getTime()<DAY)throw new Error('CASE_COOLDOWN');
+  const prize=weightedPick(casePrizes);state.last_case=new Date().toISOString();
+  if(prize.type==='money')state.balance+=prize.value;else state.inventory.push(prize.gift);
+  result={type:prize.type,value:prize.type==='money'?prize.value:prize.gift,label:prize.label};
+ }else if(body.action==='promo'){
+  throw new Error('Промокоды отключены в локальном демо-режиме');
+ }else if(body.action==='upgrade'){
+  const targetId=Number(body.target_gift_id),target=gifts[targetId];
+  const stake=Number(body.balance_stake||0),giftIds=Array.isArray(body.gift_ids)?body.gift_ids.map(Number):[];
+  if(!target||!Number.isSafeInteger(stake)||stake<0)throw new Error('INVALID_STAKE');
+  let giftValue=0;
+  for(const id of giftIds){const i=state.inventory.indexOf(id);if(i<0)throw new Error('GIFT_NOT_OWNED');giftValue+=gifts[id].price;}
+  const total=stake+giftValue;if(total<=0)throw new Error('EMPTY_STAKE');
+  if(state.balance<stake)throw new Error('INSUFFICIENT_BALANCE');
+  state.balance-=stake;
+  for(const id of giftIds)state.inventory.splice(state.inventory.indexOf(id),1);
+  const chance=Math.max(1,Math.min(90,Math.floor(total/target.price*85)));
+  const won=Math.random()*100<chance;
+  if(won){state.inventory.push(targetId);state.wins++;state.best_win=Math.max(state.best_win,target.price);}
+  else state.losses++;
+  result={won,chance,balance:state.balance};
+ }else throw new Error('Неизвестное действие');
+ putLocalState(state);
+ return {result};
 }
 async function refreshServerState(){
  const data=await apiRequest('/api/me');
