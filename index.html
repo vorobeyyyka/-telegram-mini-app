@@ -195,6 +195,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
    </div>
    <button class="upgrade-btn" id="upgradeButton" disabled>⌃ Улучшить<small>добавьте подарок или сумму</small></button>
    <div class="speed-row"><button class="speed-btn active" id="slowButton">Медленно</button><button class="speed-btn" id="fastButton">Быстро</button><button class="speed-btn" id="absurdButton">🤡 Абсурд</button></div>
+   <div class="speed-row" id="multiplierRow"><button class="speed-btn" data-multiplier="2">×2</button><button class="speed-btn" data-multiplier="4">×4</button><button class="speed-btn" data-multiplier="8">×8</button></div>
    <div class="game-message" id="message">Выберите ставку и желаемый подарок</div>
    <div class="game-info">
     <div class="info-line"><span>Баланс:</span><b>✦ <span id="bottomBalance">100</span> TONNA</b></div>
@@ -336,7 +337,7 @@ const money=n=>Number(n||0).toLocaleString('ru-RU');
 const DAY=24*60*60*1000;
 let serverReady=false;
 // ЛОКАЛЬНЫЙ ДЕМО-РЕЖИМ: приложение не обращается к Supabase/API.
-const LOCAL_STATE_KEY='vor_up_local_demo_v1';
+const LOCAL_STATE_KEY='rub_down_local_demo_v1';
 function getLocalState(){
  let state=loadJSON(LOCAL_STATE_KEY,null);
  if(!state){
@@ -678,10 +679,19 @@ $('slowButton').onclick=()=>setSpeed('slow');$('fastButton').onclick=()=>setSpee
 $('speedShortcut').onclick=()=>setSpeed(speed==='slow'?'fast':'slow');
 $('giftShortcut').onclick=()=>$('sourceButton').click();
 
+document.querySelectorAll('[data-multiplier]').forEach(button=>button.onclick=()=>{
+ const stake=sourceValue();if(!stake){toast('Сначала выбери ставку');return;}
+ const factor=Number(button.dataset.multiplier),desired=stake*factor;
+ let best=0,bestDiff=Infinity;
+ gifts.forEach((g,id)=>{const diff=Math.abs(g.price-desired);if(g.price>=desired&&diff<bestDiff){best=id;bestDiff=diff;}});
+ if(bestDiff===Infinity){best=gifts.reduce((pick,g,id)=>g.price>gifts[pick].price?id:pick,0);}
+ targetId=best;document.querySelectorAll('[data-multiplier]').forEach(x=>x.classList.toggle('active',x===button));updateMain();toast('Цель подобрана примерно ×'+factor);
+});
 /* Апгрейдер */
 $('upgradeButton').onclick=runUpgrade;
 async function runUpgrade(){
  if(busy)return;
+ if(absurdMode){absurdChance=1+Math.floor(Math.random()*99);updateMain();}
  const value=sourceValue();
  if(!value||targetId===null){toast('Выбери ставку и подарок');return}
  if(!serverReady){toast('Сервер ещё подключается');return}
@@ -876,7 +886,7 @@ window.addEventListener('resize',()=>{resizeSnow();resizeFireworks()});
 setInterval(renderBonusTimers,1000);
 resizeSnow();resizeFireworks();snowLoop();fireworksLoop();
 renderReferral();renderAll();renderBonusTimers();
-showPage('gamesPage');
+showPage('homePage');
 refreshServerState().catch(e=>{serverReady=false;toast('Ошибка локального режима: '+(e?.message||'неизвестная ошибка'))});
 
 /* Если пользователь открыл бота по реферальному параметру, сохраняем
