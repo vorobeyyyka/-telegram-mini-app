@@ -120,6 +120,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .catalog-card b{display:block;font-size:11px;margin:5px 0}
 .catalog-card small{display:block;color:var(--gold);font-size:11px;margin-bottom:8px}
 .catalog-card button{width:100%;border:0;border-radius:9px;padding:9px 2px;background:var(--gold);color:#30230c;font-size:11px;font-weight:900}
+.catalog-card .odds-button{margin-top:6px;background:#354264;color:#e5eaff;border:1px solid #566184}
 .amount-box{padding:13px;border-radius:15px;background:#222a46;border:1px solid #414d70}
 .amount-box label{display:block;color:#aab5d3;font-size:12px;margin-bottom:8px}
 .amount-box input{width:100%;padding:13px;border-radius:10px;border:1px solid #465174;background:#11172e;color:white;font-size:17px;outline:none}
@@ -325,7 +326,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </div></div>
 
 
-<div class="overlay" id="caseShopOverlay"><div class="sheet"><div class="sheet-header"><h2>15 кейсов Rub Down</h2><button class="close-button" data-close="caseShopOverlay">×</button></div><p class="sheet-subtitle">Покупай за TONNA и получай один случайный NFT из каталога. Чем дороже кейс, тем выше шанс на дорогой предмет — но гарантий нет.</p><div class="catalog" id="caseShopCatalog"></div></div></div>
+<div class="overlay" id="caseShopOverlay"><div class="sheet"><div class="sheet-header"><h2>15 кейсов Rub Down</h2><button class="close-button" data-close="caseShopOverlay">×</button></div><p class="sheet-subtitle">Открытие сопровождается прокруткой. Ниже доступны фактические вероятности выпадения.</p><div class="catalog" id="caseShopCatalog"></div></div></div>
+<div class="overlay" id="caseOddsOverlay"><div class="sheet"><div class="sheet-header"><h2 id="caseOddsTitle">Шансы выпадения</h2><button class="close-button" data-close="caseOddsOverlay">×</button></div><p class="sheet-subtitle">Фактические вероятности для выбранного кейса. Сумма вероятностей — 100%.</p><div id="caseOddsList"></div></div></div>
+<div class="overlay" id="bigWinOverlay"><div class="sheet"><div class="sheet-header"><h2>Крупный выигрыш! 🎉</h2><button class="close-button" data-close="bigWinOverlay">×</button></div><p class="sheet-subtitle">Поздравляем! Поделись Rub Down с 25 друзьями — отправь им приглашение в Telegram.</p><button class="feature-button" id="inviteBigWinButton">Пригласить 25 друзей</button><button class="feature-button secondary" style="margin-top:10px" data-close="bigWinOverlay">Продолжить</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -362,7 +365,7 @@ async function apiRequest(path,options={}){
   state.balance-=g.price;state.inventory.push(id);result={balance:state.balance};
  }else if(body.action==='sell'){
   const id=Number(body.gift_id),i=state.inventory.indexOf(id);if(i<0)throw new Error('GIFT_NOT_OWNED');
-  state.inventory.splice(i,1);const reward=Math.floor(gifts[id].price*.7);state.balance+=reward;result={balance:state.balance,reward};
+  state.inventory.splice(i,1);const reward=Math.floor(gifts[id].price*.25);state.balance+=reward;result={balance:state.balance,reward};
  }else if(body.action==='daily'){
   const today=new Date().toISOString().slice(0,10);if(state.last_daily===today)throw new Error('DAILY_ALREADY_CLAIMED');
   const reward=Math.random()<.003?50:Math.floor(Math.random()*10)+1;
@@ -373,7 +376,12 @@ async function apiRequest(path,options={}){
   if(prize.type==='money')state.balance+=prize.value;else state.inventory.push(prize.gift);
   result={type:prize.type,value:prize.type==='money'?prize.value:prize.gift,label:prize.label};
  }else if(body.action==='promo'){
-  throw new Error('Промокоды отключены в локальном демо-режиме');
+  const code=String(body.code||'').trim().toLocaleUpperCase('ru-RU');
+  if(code!=='МАКСИМ')throw new Error('Промокод не найден');
+  state.promo_used=Array.isArray(state.promo_used)?state.promo_used:[];
+  if(state.promo_used.includes(code))throw new Error('Этот промокод уже использован');
+  state.promo_used.push(code);state.balance+=1000;
+  result={reward:1000,balance:state.balance};
  }else if(body.action==='upgrade'){
   const targetId=Number(body.target_gift_id),target=gifts[targetId];
   const stake=Number(body.balance_stake||0),giftIds=Array.isArray(body.gift_ids)?body.gift_ids.map(Number):[];
@@ -545,13 +553,53 @@ document.addEventListener('error',e=>{
 },true);
 
 
-function renderPaidCases(){const root=$('caseShopCatalog');root.innerHTML=paidCases.map((c,i)=>`<div class="catalog-card"><div class="image-fallback">🎁</div><b>${c.name}</b><small>${money(c.price)} TONNA</small><button data-paid-case="${i}" ${balance<c.price?'disabled':''}>Открыть</button></div>`).join('');root.querySelectorAll('[data-paid-case]').forEach(b=>b.onclick=()=>buyAndOpenCase(Number(b.dataset.paidCase)));}
-async function buyAndOpenCase(index){const c=paidCases[index];if(!c||balance<c.price){toast('Не хватает TONNA');return;}const state=getLocalState();state.balance-=c.price;const affordable=gifts.map((g,id)=>({g,id})).filter(x=>x.g.price<=Math.max(c.price,50));const pool=affordable.length?affordable:gifts.map((g,id)=>({g,id}));const weights=pool.map(x=>({id:x.id,w:1/Math.max(1,x.g.price)}));let roll=Math.random()*weights.reduce((a,x)=>a+x.w,0),picked=weights[0].id;for(const x of weights){roll-=x.w;if(roll<=0){picked=x.id;break;}}state.inventory.push(picked);putLocalState(state);await refreshServerState();renderPaidCases();closeOverlay('caseShopOverlay');toast('Кейс открыт! Выпало: '+gifts[picked].name+' ('+gifts[picked].price+' TONNA)');fireworksBurst();}
-
+function paidCaseExponent(index){return 1.15-(index/(paidCases.length-1))*.55;}
+function paidCaseOdds(index){
+ const exponent=paidCaseExponent(index),weights=gifts.map((g,id)=>({id,weight:1/Math.pow(Math.max(1,g.price),exponent)}));
+ const total=weights.reduce((s,x)=>s+x.weight,0);
+ return weights.map(x=>({...x,percent:x.weight/total*100})).sort((a,b)=>b.percent-a.percent);
+}
+function renderPaidCases(){
+ const root=$('caseShopCatalog');
+ root.innerHTML=paidCases.map((c,i)=>`<div class="catalog-card"><div class="image-fallback">🎁</div><b>${c.name}</b><small>${money(c.price)} TONNA</small><button data-paid-case="${i}" ${balance<c.price||caseBusy?'disabled':''}>Открыть</button><button class="odds-button" data-case-odds="${i}" type="button">Шансы</button></div>`).join('');
+ root.querySelectorAll('[data-paid-case]').forEach(b=>b.onclick=()=>buyAndOpenCase(Number(b.dataset.paidCase)));
+ root.querySelectorAll('[data-case-odds]').forEach(b=>b.onclick=()=>showPaidCaseOdds(Number(b.dataset.caseOdds)));
+}
+function showPaidCaseOdds(index){
+ const c=paidCases[index];if(!c)return;
+ $('caseOddsTitle').textContent='Шансы: '+c.name;
+ $('caseOddsList').innerHTML=paidCaseOdds(index).map(x=>`<div class="info-line" style="padding:8px 2px;border-bottom:1px solid #303958"><span>${gifts[x.id].name} · ${money(gifts[x.id].price)} TONNA</span><b>${x.percent.toFixed(4)}%</b></div>`).join('');
+ openOverlay('caseOddsOverlay');
+}
+function buildPaidCaseStrip(winnerId,index){
+ const track=$('caseTrack'),pool=paidCaseOdds(index),items=[];
+ for(let i=0;i<37;i++){let r=Math.random()*pool.reduce((s,x)=>s+x.percent,0),chosen=pool[0].id;for(const x of pool){r-=x.percent;if(r<=0){chosen=x.id;break;}}items.push(chosen);}
+ items[29]=winnerId;
+ track.innerHTML=items.map(id=>`<div class="case-item">${imageHTML(gifts[id])}<b>${gifts[id].name}</b></div>`).join('');
+ track.style.transition='none';track.style.transform='translateX(0px)';
+}
+async function buyAndOpenCase(index){
+ const c=paidCases[index];if(!c||caseBusy)return;
+ if(balance<c.price){toast('Не хватает TONNA');return;}
+ caseBusy=true;renderPaidCases();
+ const odds=paidCaseOdds(index);let roll=Math.random()*odds.reduce((s,x)=>s+x.percent,0),picked=odds[0].id;
+ for(const x of odds){roll-=x.percent;if(roll<=0){picked=x.id;break;}}
+ const state=getLocalState();state.balance-=c.price;state.inventory.push(picked);putLocalState(state);
+ buildPaidCaseStrip(picked,index);closeOverlay('caseShopOverlay');openOverlay('caseOverlay');
+ $('caseResult').textContent='Открываем '+c.name+'…';$('spinCaseButton').disabled=true;$('spinCaseButton').textContent='Открываем…';
+ const track=$('caseTrack'),stage=track.parentElement,itemWidth=113,center=stage.clientWidth/2,jitter=(Math.random()-.5)*24;
+ const finalX=-(29*itemWidth+itemWidth/2-center+jitter);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{track.style.transition='transform 6.8s cubic-bezier(.08,.72,.12,1)';track.style.transform=`translateX(${finalX}px)`;}));
+ setTimeout(async()=>{
+  $('caseResult').textContent='Выпало: '+gifts[picked].name+' · '+money(gifts[picked].price)+' TONNA';
+  $('spinCaseButton').disabled=true;$('spinCaseButton').textContent='Кейс открыт';
+  caseBusy=false;await refreshServerState();renderPaidCases();fireworksBurst();
+ },7000);
+}
 function renderInventory(){
  const root=$('inventory');
  if(!inventory.length){root.innerHTML='<div class="empty-inventory">Инвентарь пока пуст. Загляни в магазин.</div>';return}
- root.innerHTML=inventory.map((id,i)=>{const g=gifts[id];return `<div class="inventory-card">${imageHTML(g)}<b>${g.name}</b><small>${g.price} TONNA</small><button data-sell="${i}">Продать ${Math.floor(g.price*.7)}</button></div>`}).join('');
+ root.innerHTML=inventory.map((id,i)=>{const g=gifts[id];return `<div class="inventory-card">${imageHTML(g)}<b>${g.name}</b><small>${g.price} TONNA</small><button data-sell="${i}">Продать ${Math.floor(g.price*.25)}</button></div>`}).join('');
  root.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellGift(Number(b.dataset.sell)));
 }
 function renderShop(){
@@ -665,6 +713,11 @@ $('redeemPromo').onclick=async()=>{
  }catch(error){toast(error.message)}
  finally{$('redeemPromo').disabled=false}
 };
+$('inviteBigWinButton').onclick=()=>{
+ const link=$('refLink').textContent;
+ const share='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Залетай в Rub Down!');
+ if(tg?.openTelegramLink)tg.openTelegramLink(share);else window.open(share,'_blank');
+};
 $('sendWithdraw').onclick=()=>{
  const amount=Math.floor(Number($('withdrawAmount').value));
  if(!Number.isFinite(amount)||amount<1){toast('Укажи сумму больше нуля');return}
@@ -703,7 +756,7 @@ async function runUpgrade(){
   const response=await apiRequest('/api/action',{method:'POST',body:JSON.stringify({action:'upgrade',balance_stake:sourceMode==='balance'?selectedBet:0,gift_ids:stakeGiftIds,target_gift_id:targetId})});
   result=response.result;
  }catch(error){toast(error.message);return}
- const success=!!result.won,chance=Number(result.chance)||1;
+ const success=!!result.won,chance=Number(result.chance)||1,bigWin=success&&target.price>=3000;
  const targetAngle=success?Math.random()*chance*3.6:(Math.random()<.82?chance*3.6+Math.random()*2.2:chance*3.6+Math.random()*(360-chance*3.6));
  const current=((needleRotation%360)+360)%360,currentPointer=(180+current)%360;
  const delta=(targetAngle-currentPointer+360)%360,turns=speed==='slow'?7:4;
@@ -719,6 +772,7 @@ async function runUpgrade(){
   sourceMode=null;selectedGiftIds=[];selectedBet=0;targetId=null;busy=false;$('upgradeButton').disabled=false;
   $('needle').style.transition='none';needleRotation=((needleRotation%360)+360)%360;$('needle').style.transform=`rotate(${needleRotation}deg)`;
   renderSourceCatalog();updateMain();
+  if(bigWin)openOverlay('bigWinOverlay');
  },duration+100);
 }
 
